@@ -1,0 +1,14 @@
+<%- include('../partials/page-header', { heading: 'Financial report (Operational estimate)', description: 'Derived from persisted operational records. Not an audited financial statement.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="alert alert-warning small">Net sales account for discounts and sales returns. Gross profit = net sales minus adjusted COGS. Operating profit estimate = gross profit minus recorded operating expenses. Collections are not sales; credit sales are not cash received; inventory purchases are not operating expenses.</div>
+<div class="row g-3">
+  <% const rows = [
+    ['Gross sales (period)', sales, false], ['Discounts', discounts, false], ['Sales returns/refunds impact', returns, false], ['Net sales', netSales, false],
+    ['COGS', cogs, true], ['Restocked return COGS', restockedCogs, true], ['Adjusted COGS', adjustedCogs, true], ['Gross profit estimate', grossProfit, true],
+    ['Recorded operating expenses', expenses, false], ['Operating profit estimate', operatingProfit, true],
+    ['Collections (customer payments)', collections, false], ['Recorded supplier payments', supplierPayments, false], ['Outstanding receivables (current)', receivables, false], ['Refunds total', refundTotal, false]
+  ]; %>
+  <% rows.forEach(([label,val,sensitive]) => { if (sensitive && !canCost) return; %>
+    <div class="col-12 col-md-6 col-xl-4"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small"><%= label %></div><div class="fs-4 fw-semibold"><%= formatMoney(val) %></div></div></div></div>
+  <% }) %>
+</div>

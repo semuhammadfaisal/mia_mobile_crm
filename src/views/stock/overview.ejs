@@ -1,0 +1,24 @@
+<% const actions=can('inventory.approve')?'<a class="btn btn-primary" href="/inventory/adjustments/new"><i class="bi bi-plus-slash-minus me-1"></i>New adjustment</a>':''; const lowStock=items.filter(p=>p.stockQuantity>0&&p.stockQuantity<=p.lowStockThreshold).length; %>
+<%- include('../partials/page-header',{heading:'Stock overview',description:'Monitor availability, replenishment risk, and the value currently held in inventory.',actions}) %>
+<%- include('../partials/inventory-tabs') %>
+<section class="inventory-stat-grid">
+  <article class="inventory-stat"><span class="inventory-stat-icon blue"><i class="bi bi-box-seam"></i></span><div><small>Stocked products</small><strong><%= summary.products %></strong><em>Active catalog lines</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon green"><i class="bi bi-stack"></i></span><div><small>Total units</small><strong><%= summary.units %></strong><em>Across all products</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon <%= summary.outOfStock?'red':'green' %>"><i class="bi bi-exclamation-octagon"></i></span><div><small>Out of stock</small><strong><%= summary.outOfStock %></strong><em><%= lowStock %> low-stock on this view</em></div></article>
+  <% if(canViewCost){ %><article class="inventory-stat"><span class="inventory-stat-icon violet"><i class="bi bi-safe"></i></span><div><small>Inventory valuation</small><strong class="money"><%= formatMoney(summary.valuationMinor) %></strong><em>At weighted average cost</em></div></article><% } %>
+</section>
+<section class="inventory-card">
+  <div class="inventory-filter">
+    <div class="inventory-filter-heading"><span><i class="bi bi-activity"></i></span><div><strong>Stock health</strong><small>Find products that need action</small></div></div>
+    <form class="inventory-filter-form"><label class="inventory-search"><i class="bi bi-search"></i><input name="q" value="<%= query.q||'' %>" placeholder="Search product or SKU"></label><select class="form-select" name="view"><option value="">All stock</option><option value="low" <%= query.view==='low'?'selected':'' %>>Low stock</option><option value="out" <%= query.view==='out'?'selected':'' %>>Out of stock</option></select><button class="btn inventory-filter-button"><i class="bi bi-sliders"></i> Apply</button><% if(query.q||query.view){ %><a class="inventory-clear-filter" href="/inventory/stock"><i class="bi bi-x-lg"></i></a><% } %></form>
+  </div>
+  <div class="inventory-table-wrap"><table class="inventory-table"><thead><tr><th>Product</th><th>Category</th><th>Available quantity</th><th>Reorder point</th><% if(canViewCost){ %><th>Average cost</th><th>Stock value</th><% } %><th class="text-end">Action</th></tr></thead><tbody><% items.forEach(p=>{ const tone=p.stockQuantity===0?'danger':p.stockQuantity<=p.lowStockThreshold?'warning':'success'; %><tr>
+    <td><a class="inventory-product-cell" href="/products/<%= p.id %>"><span class="inventory-product-icon <%= p.isSerialized?'violet':'blue' %>"><i class="bi <%= p.isSerialized?'bi-upc-scan':'bi-box-seam' %>"></i></span><span><strong><%= p.name %></strong><small><%= p.sku %> · <%= p.isSerialized?'Serialized':'Quantity tracked' %></small></span></a></td>
+    <td><span class="inventory-category"><%= p.category?.name||'Uncategorized' %></span></td>
+    <td><div class="inventory-stock-cell wide"><span class="inventory-stock-count <%= tone %>"><%= p.stockQuantity %> <small><%= p.unit?.code||'' %></small></span><span class="inventory-stock-bar"><i style="width:<%= Math.min(100,Math.max(5,p.stockQuantity/(Math.max(p.lowStockThreshold,1)*2)*100)) %>%" class="<%= tone %>"></i></span><small><%= tone==='danger'?'No units available':tone==='warning'?'Reorder recommended':'Healthy availability' %></small></div></td>
+    <td><span class="inventory-threshold"><i class="bi bi-bell"></i><%= p.lowStockThreshold %></span></td>
+    <% if(canViewCost){ %><td class="inventory-money"><%= formatMoney(p.averageCostMinor) %></td><td class="inventory-money strong"><%= formatMoney(p.averageCostMinor*p.stockQuantity) %></td><% } %>
+    <td class="text-end"><a class="inventory-icon-button" href="/products/<%= p.id %>" title="View product"><i class="bi bi-arrow-up-right"></i></a></td>
+  </tr><% }) %></tbody></table></div>
+  <% if(!items.length){ %><div class="inventory-empty"><span><i class="bi bi-layers"></i></span><h3>No stock records found</h3><p>Change the filters or add stock through a purchase or adjustment.</p></div><% } %>
+</section>

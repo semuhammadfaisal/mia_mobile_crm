@@ -1,0 +1,19 @@
+<%- include('../partials/page-header',{heading:item.caseNumber,description:`Warranty case for ${item.product?.name || 'product'}`}) %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Status</div><strong><%= item.status %></strong></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Resolution</div><strong><%= item.resolution %></strong></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Invoice</div><strong><%= item.sale?.invoiceNumber || '—' %></strong></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Customer</div><strong><%= item.customerSnapshot?.name || item.customer?.name || '—' %></strong></div></div></div>
+</div>
+<div class="card panel-card mb-4"><div class="card-body"><div class="text-muted small">Issue</div><div class="mb-3"><%= item.issueDescription %></div><div class="text-muted small">Resolution notes</div><div><%= item.resolutionNotes || '—' %></div></div></div>
+<% if (!['replaced','refunded','rejected','closed'].includes(item.status) && can('sales.edit')) { %>
+<form method="post" action="/warranty/<%= item.id %>?_method=PUT" class="card panel-card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card-header bg-white"><strong>Update case</strong></div><div class="card-body form-section"><div class="row g-3">
+  <div class="col-md-3"><label class="form-label">Status</label><select class="form-select" name="status"><% ['open','under_review','sent_for_repair','replaced','refunded','rejected','closed'].forEach(s=>{ %><option value="<%= s %>" <%= item.status===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+  <div class="col-md-3"><label class="form-label">Resolution</label><select class="form-select" name="resolution"><% ['pending','repair','replacement','refund','rejected'].forEach(s=>{ %><option value="<%= s %>" <%= item.resolution===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+  <div class="col-md-3"><label class="form-label">Refund amount</label><input class="form-control" type="number" min="0" step="0.01" name="refundMinor" value="<%= ((item.refundMinor||0)/100).toFixed(2) %>"></div>
+  <div class="col-md-3"><label class="form-label">Refund method</label><input class="form-control" name="refundMethod" value="<%= item.refundMethod||'Cash' %>"></div>
+  <div class="col-md-6"><label class="form-label">Replacement product</label><select class="form-select" name="replacementProduct"><option value="">None</option><% products.forEach(p=>{ %><option value="<%= p.id %>"><%= p.name %> · <%= p.sku %></option><% }) %></select></div>
+  <div class="col-md-6"><label class="form-label">Replacement serialized unit ID</label><input class="form-control" name="replacementSerializedUnit" placeholder="If serialized replacement"></div>
+  <div class="col-12"><label class="form-label">Resolution notes</label><textarea class="form-control" name="resolutionNotes" rows="3"><%= item.resolutionNotes||'' %></textarea></div>
+</div></div><div class="card-footer text-end"><button class="btn btn-primary">Update warranty case</button></div></form>
+<% } %>

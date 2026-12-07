@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Product-wise purchases', description: 'Confirmed purchase lines aggregated by product.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Product</th><th>SKU</th><th class="text-end">Qty</th><th class="text-end">Total cost</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.name %></td><td><%= r.sku %></td><td class="text-end"><%= r.qty %></td><td class="text-end"><%= formatMoney(r.total) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="4" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

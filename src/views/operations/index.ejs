@@ -1,0 +1,14 @@
+<%- include('../partials/page-header',{heading:'Business operations',description:'Manage the extended workflows that keep your retail business moving beyond the counter.'}) %>
+<section class="operations-hero">
+  <div><span><i class="bi bi-kanban"></i></span><div><small>Operations suite</small><h2>Every workflow, one command center</h2><p>Repairs, installments, cash control, trade-ins, branches, engagement, accounting, and integrations.</p></div></div>
+  <div><strong><%= features.reduce((sum,feature)=>sum+feature.open,0) %></strong><span>Open items</span></div>
+</section>
+<section class="operations-feature-grid">
+  <% features.forEach((feature,index) => { %>
+    <a class="operations-feature-card" href="/operations/<%= feature.key %>">
+      <header><span class="tone-<%= index%4 %>"><i class="bi bi-<%= feature.icon %>"></i></span><em class="<%= feature.open?'attention':'' %>"><i></i><%= feature.open %> open</em></header>
+      <h2><%= feature.label %></h2><p><%= feature.description %></p>
+      <footer><span><strong><%= feature.total %></strong> total records</span><i class="bi bi-arrow-up-right"></i></footer>
+    </a>
+  <% }) %>
+</section>

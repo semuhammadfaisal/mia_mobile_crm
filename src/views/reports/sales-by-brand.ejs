@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Brand-wise sales', description: 'Sales aggregated by brand for the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Brand</th><th class="text-end">Qty</th><th class="text-end">Revenue</th><% if (canCost) { %><th class="text-end">COGS</th><th class="text-end">Gross profit</th><% } %></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.brand %></td><td class="text-end"><%= r.qty %></td><td class="text-end"><%= formatMoney(r.revenue) %></td><% if (canCost) { %><td class="text-end"><%= formatMoney(r.cogs) %></td><td class="text-end"><%= formatMoney(r.revenue-r.cogs) %></td><% } %></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="5" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

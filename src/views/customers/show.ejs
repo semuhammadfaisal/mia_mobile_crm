@@ -1,0 +1,34 @@
+<%- include('../partials/page-header',{heading:customer.name,description:'Customer profile, dues, payments, returns, and warranty history.',actions:`<a class="btn btn-outline-primary" href="/customers/${customer.id}/edit">Edit</a> <a class="btn btn-primary" href="/payments/new?customer=${customer.id}">Record payment</a>`}) %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Phone</div><strong><%= customer.phone || '—' %></strong></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Status</div><span class="status-pill <%= customer.isActive?'status-active':'status-inactive' %>"><%= customer.isActive?'Active':'Inactive' %></span></div></div></div>
+  <% if (canFinancial) { %><div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Receivable balance</div><strong><%= formatMoney(customer.receivableBalanceMinor) %></strong></div></div></div><div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Opening balance</div><strong><%= formatMoney(customer.openingBalanceMinor) %></strong></div></div></div><% } %>
+</div>
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card panel-card mb-4"><div class="card-header bg-white"><strong>Sales history</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Outstanding</th></tr></thead><tbody>
+      <% if(!sales.length){ %><tr><td colspan="5" class="text-muted p-3">No sales yet.</td></tr><% } %>
+      <% sales.forEach(s => { %><tr><td><a href="/sales/<%= s.id %>"><%= s.invoiceNumber %></a></td><td><%= formatDate(s.saleDate) %></td><td><span class="badge text-bg-light"><%= s.status %></span></td><td class="text-end"><%= formatMoney(s.totalMinor) %></td><td class="text-end"><%= formatMoney(s.outstandingMinor) %></td></tr><% }) %>
+    </tbody></table></div></div>
+    <div class="card panel-card mb-4"><div class="card-header bg-white"><strong>Returns</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Return</th><th>Date</th><th>Status</th><th class="text-end">Refund</th></tr></thead><tbody>
+      <% if(!returns.length){ %><tr><td colspan="4" class="text-muted p-3">No returns.</td></tr><% } %>
+      <% returns.forEach(r => { %><tr><td><a href="/returns/<%= r.id %>"><%= r.returnNumber %></a></td><td><%= formatDate(r.returnDate) %></td><td><%= r.status %></td><td class="text-end"><%= formatMoney(r.totalRefundMinor) %></td></tr><% }) %>
+    </tbody></table></div></div>
+    <div class="card panel-card"><div class="card-header bg-white"><strong>Warranty cases</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Case</th><th>Status</th><th>Resolution</th><th></th></tr></thead><tbody>
+      <% if(!warranties.length){ %><tr><td colspan="4" class="text-muted p-3">No warranty cases.</td></tr><% } %>
+      <% warranties.forEach(w => { %><tr><td><%= w.caseNumber %></td><td><%= w.status %></td><td><%= w.resolution %></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/warranty/<%= w.id %>">Open</a></td></tr><% }) %>
+    </tbody></table></div></div>
+  </div>
+  <div class="col-xl-5">
+    <% if (canFinancial) { %>
+    <div class="card panel-card mb-4"><div class="card-header bg-white"><strong>Payment history</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Receipt</th><th>Date</th><th class="text-end">Amount</th><th>Status</th></tr></thead><tbody>
+      <% if(!payments.length){ %><tr><td colspan="4" class="text-muted p-3">No payments.</td></tr><% } %>
+      <% payments.forEach(p => { %><tr><td><a href="/payments/<%= p.id %>"><%= p.receiptNumber %></a></td><td><%= formatDate(p.paymentDate) %></td><td class="text-end"><%= formatMoney(p.amountMinor) %></td><td><%= p.status %></td></tr><% }) %>
+    </tbody></table></div></div>
+    <div class="card panel-card"><div class="card-header bg-white"><strong>Account statement</strong></div><div class="table-responsive"><table class="table mb-0 table-sm"><thead><tr><th>Date</th><th>Type</th><th>Ref</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance</th></tr></thead><tbody>
+      <% if(!ledger.length){ %><tr><td colspan="6" class="text-muted p-3">No ledger entries.</td></tr><% } %>
+      <% ledger.forEach(e => { %><tr><td><%= formatDate(e.createdAt) %></td><td><%= e.type %></td><td><%= e.reference||'—' %></td><td class="text-end"><%= e.debitMinor?formatMoney(e.debitMinor):'' %></td><td class="text-end"><%= e.creditMinor?formatMoney(e.creditMinor):'' %></td><td class="text-end"><%= formatMoney(e.resultingBalanceMinor) %></td></tr><% }) %>
+    </tbody></table></div></div>
+    <% } %>
+  </div>
+</div>

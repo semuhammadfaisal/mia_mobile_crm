@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const c = require('../controllers/operationsController');
+const authorize = require('../middleware/authorize');
+const ah = require('../utils/asyncHandler');
+router.get('/', authorize('operations.view'), ah(c.index));
+router.get('/record/:id', authorize('operations.view'), ah(c.show));
+router.post('/record/:id/status', authorize('operations.edit'), ah(c.status));
+router.get('/:module', authorize('operations.view'), ah(c.list));
+router.get('/:module/new', authorize('operations.create'), ah(c.newForm));
+router.post('/:module', authorize('operations.create'), ah(c.create));
+module.exports = router;

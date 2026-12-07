@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Recorded supplier payable summary', description: 'Current supplier payable balances from persisted supplier records.' }) %>
+<form class="card shadow-sm mb-3 d-print-none" method="get"><div class="card-body row g-2 align-items-end"><div class="col-md-auto ms-auto"><% if (can('reports.export')) { %><a class="btn btn-outline-success" href="/reports/purchases/supplier-payables?export=csv">CSV</a><% } %> <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button></div></div></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Supplier</th><th>Active</th><th class="text-end">Payable</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.name %></td><td><%= r.isActive ? 'Yes' : 'No' %></td><td class="text-end"><%= formatMoney(r.payable) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="3" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

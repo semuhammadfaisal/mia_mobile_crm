@@ -1,0 +1,7 @@
+<%- include('../partials/page-header', { heading: 'Payment collection report', description: 'Posted customer payments/collections in the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query, extraFilters: `<div class="col-md-2"><label class="form-label">Method</label><input class="form-control" name="method" value="${query.method||''}"></div>` }) %>
+<div class="mb-3"><strong>Total collections:</strong> <%= formatMoney(totals.total) %></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Method</th><th class="text-end">Amount</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><a href="/payments/<%= r._id %>"><%= r.receiptNumber %></a></td><td><%= formatDate(r.paymentDate) %></td><td><%= r.customer?.name || '' %></td><td><%= r.paymentMethod %></td><td class="text-end"><%= formatMoney(r.amountMinor) %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="5" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

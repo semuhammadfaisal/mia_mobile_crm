@@ -1,0 +1,7 @@
+<nav class="inventory-tabs" aria-label="Inventory workspace">
+  <a class="<%= currentPath.startsWith('/products') ? 'active' : '' %>" href="/products"><i class="bi bi-box-seam"></i><span>Products</span></a>
+  <a class="<%= currentPath === '/inventory/stock' || currentPath.startsWith('/inventory/adjustments') ? 'active' : '' %>" href="/inventory/stock"><i class="bi bi-layers"></i><span>Stock</span></a>
+  <a class="<%= currentPath.startsWith('/inventory/serialized') ? 'active' : '' %>" href="/inventory/serialized"><i class="bi bi-upc-scan"></i><span>IMEI & serials</span></a>
+  <a class="<%= currentPath.startsWith('/inventory/movements') ? 'active' : '' %>" href="/inventory/movements"><i class="bi bi-arrow-left-right"></i><span>Movements</span></a>
+  <a class="<%= currentPath.startsWith('/inventory/master-data') ? 'active' : '' %>" href="/inventory/master-data"><i class="bi bi-tags"></i><span>Master data</span></a>
+</nav>

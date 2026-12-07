@@ -1,0 +1,7 @@
+<%- include('../partials/page-header', { heading: 'Sales return report', description: 'Approved/completed returns in the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="row g-3 mb-3"><div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Returns</div><div class="fs-5"><%= totals.count %></div></div></div></div><div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Refund total</div><div class="fs-5"><%= formatMoney(totals.refund) %></div></div></div></div></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Return #</th><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="text-end">Refund</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><a href="/returns/<%= r._id %>"><%= r.returnNumber %></a></td><td><%= formatDate(r.returnDate) %></td><td><%= r.sale?.invoiceNumber || '' %></td><td><%= r.customer?.name || '' %></td><td><%= r.status %></td><td class="text-end"><%= formatMoney(r.totalRefundMinor) %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="6" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

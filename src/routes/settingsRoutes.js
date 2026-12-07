@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const controller = require('../controllers/settingsController');
+const validators = require('../validators/settingsValidators');
+const validate = require('../middleware/validation');
+const authorize = require('../middleware/authorize');
+const asyncHandler = require('../utils/asyncHandler');
+const { uploadLogo } = require('../middleware/upload');
+const csrfProtection = require('../middleware/csrf');
+router.get('/', authorize('settings.view'), csrfProtection, asyncHandler(controller.show));
+router.put('/', authorize('settings.manage'), uploadLogo, csrfProtection, validators.update, validate({ redirect: () => '/settings' }), asyncHandler(controller.update));
+module.exports = router;

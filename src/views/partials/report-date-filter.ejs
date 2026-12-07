@@ -1,0 +1,14 @@
+<form class="card shadow-sm mb-3 d-print-none" method="get">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-12 col-md-3"><label class="form-label">Range</label><select class="form-select" name="range"><% [['today','Today'],['yesterday','Yesterday'],['this_week','This week'],['this_month','This month'],['last_month','Last month'],['this_year','This year'],['custom','Custom']].forEach(([v,l])=>{ %><option value="<%= v %>" <%= (query.range||'this_month')===v?'selected':'' %>><%= l %></option><% }) %></select></div>
+    <div class="col-6 col-md-2"><label class="form-label">From</label><input class="form-control" type="date" name="from" value="<%= query.from || range.startISO %>"></div>
+    <div class="col-6 col-md-2"><label class="form-label">To</label><input class="form-control" type="date" name="to" value="<%= query.to || range.endISO %>"></div>
+    <% if (typeof extraFilters !== 'undefined') { %><%- extraFilters %><% } %>
+    <div class="col-12 col-md-auto"><button class="btn btn-primary">Apply</button> <a class="btn btn-outline-secondary" href="<%= currentPath %>">Reset</a></div>
+    <div class="col-12 col-md-auto ms-auto">
+      <% if (can('reports.export')) { const q = new URLSearchParams(query); q.set('export','csv'); %><a class="btn btn-outline-success" href="<%= currentPath %>?<%= q.toString() %>"><i class="bi bi-download"></i> CSV</a><% } %>
+      <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+    </div>
+    <div class="col-12 text-muted small">Period: <%= range.label %> (Asia/Karachi). Operational estimate - not an audited statement.</div>
+  </div>
+</form>

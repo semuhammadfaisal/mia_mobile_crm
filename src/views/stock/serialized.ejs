@@ -1,0 +1,25 @@
+<% const inStock=items.filter(u=>u.status==='in_stock').length; const sold=items.filter(u=>u.status==='sold').length; const attention=items.filter(u=>['damaged','under_warranty','returned'].includes(u.status)).length; %>
+<%- include('../partials/page-header',{heading:'IMEI & serial inventory',description:'Locate any tracked device and follow its complete journey through the shop.'}) %>
+<%- include('../partials/inventory-tabs') %>
+<section class="device-finder">
+  <div class="device-finder-copy"><span><i class="bi bi-upc-scan"></i></span><div><small>Universal device lookup</small><h2>Find a device instantly</h2><p>Enter an exact IMEI, secondary IMEI, or serial number.</p></div></div>
+  <form action="/inventory/serialized/search"><label><i class="bi bi-search"></i><input name="identifier" placeholder="Enter IMEI or serial number" required autocomplete="off"><button>Search device <i class="bi bi-arrow-right"></i></button></label></form>
+</section>
+<section class="inventory-stat-grid inventory-stat-grid-three">
+  <article class="inventory-stat"><span class="inventory-stat-icon green"><i class="bi bi-box2-check"></i></span><div><small>In stock</small><strong><%= inStock %></strong><em>Units in current results</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon blue"><i class="bi bi-bag-check"></i></span><div><small>Sold</small><strong><%= sold %></strong><em>Units with completed sales</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon <%= attention?'orange':'green' %>"><i class="bi bi-shield-exclamation"></i></span><div><small>Need attention</small><strong><%= attention %></strong><em>Warranty, return, or damage</em></div></article>
+</section>
+<section class="inventory-card">
+  <div class="inventory-filter"><div class="inventory-filter-heading"><span><i class="bi bi-list-check"></i></span><div><strong>Serialized units</strong><small>Browse and filter tracked devices</small></div></div><form class="inventory-filter-form"><label class="inventory-search"><i class="bi bi-search"></i><input name="q" value="<%= query.q||'' %>" placeholder="Filter identifiers or product"></label><select class="form-select" name="status"><option value="">All statuses</option><% ['in_stock','sold','returned','under_warranty','damaged','unavailable'].forEach(s=>{ %><option value="<%= s %>" <%= query.status===s?'selected':'' %>><%= s.replaceAll('_',' ') %></option><% }) %></select><button class="btn inventory-filter-button"><i class="bi bi-sliders"></i> Apply</button><% if(query.q||query.status){ %><a class="inventory-clear-filter" href="/inventory/serialized"><i class="bi bi-x-lg"></i></a><% } %></form></div>
+  <div class="inventory-table-wrap"><table class="inventory-table"><thead><tr><th>Product</th><th>Primary identifier</th><th>Secondary identifier</th><th>Source</th><% if(canViewCost){ %><th>Acquisition cost</th><% } %><th>Status</th><th class="text-end">History</th></tr></thead><tbody><% items.forEach(u=>{ const tone=u.status==='in_stock'?'success':u.status==='damaged'?'danger':['returned','under_warranty'].includes(u.status)?'warning':'neutral'; %><tr>
+    <td><a class="inventory-product-cell" href="/inventory/serialized/<%= u.id %>"><span class="inventory-product-icon violet"><i class="bi bi-phone"></i></span><span><strong><%= u.product?.name||'Unknown product' %></strong><small><%= u.product?.sku||'—' %></small></span></a></td>
+    <td><button class="inventory-copy-value font-monospace" type="button" data-copy="<%= u.imei1||u.serialNumber||'' %>" title="Copy identifier"><%= u.imei1||u.serialNumber||'—' %><i class="bi bi-copy"></i></button></td>
+    <td><span class="inventory-identifier font-monospace"><%= u.imei2||u.serialNumber||'—' %></span></td>
+    <td><strong class="inventory-source"><%= u.supplier?.name||'Opening stock' %></strong><small class="inventory-cell-sub"><%= u.purchase?.purchaseNumber||'Manual entry' %></small></td>
+    <% if(canViewCost){ %><td class="inventory-money"><%= formatMoney(u.acquisitionCostMinor) %></td><% } %>
+    <td><span class="inventory-unit-status <%= tone %>"><i></i><%= u.status.replaceAll('_',' ') %></span></td>
+    <td class="text-end"><a class="inventory-icon-button" href="/inventory/serialized/<%= u.id %>" title="Open device history"><i class="bi bi-clock-history"></i></a></td>
+  </tr><% }) %></tbody></table></div>
+  <% if(!items.length){ %><div class="inventory-empty"><span><i class="bi bi-upc-scan"></i></span><h3>No serialized units found</h3><p>Try another filter or receive a serialized product through purchasing.</p></div><% } %>
+</section>

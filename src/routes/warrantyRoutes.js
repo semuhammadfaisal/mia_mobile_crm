@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const c = require('../controllers/warrantyController');
+const authorize = require('../middleware/authorize');
+const ah = require('../utils/asyncHandler');
+router.get('/', authorize('sales.view'), ah(c.index));
+router.get('/new', authorize('sales.create'), ah(c.showCreate));
+router.post('/', authorize('sales.create'), ah(c.create));
+router.get('/:id', authorize('sales.view'), ah(c.show));
+router.put('/:id', authorize('sales.edit'), ah(c.update));
+module.exports = router;

@@ -1,0 +1,6 @@
+<%- include('../partials/page-header',{heading:'Returns',description:'Sales returns and refund cases.',actions:'<a class="btn btn-primary" href="/returns/new">New return</a>'}) %>
+<div class="card panel-card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Return</th><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="text-end">Refund</th><th></th></tr></thead><tbody>
+<% if(!items.length){ %><tr><td colspan="7"><div class="empty-state"><i class="bi bi-arrow-return-left"></i><h3>No return cases</h3></div></td></tr><% } %>
+<% items.forEach(r => { %><tr><td><strong><%= r.returnNumber %></strong></td><td><%= formatDate(r.returnDate) %></td><td><%= r.sale?.invoiceNumber || '—' %></td><td><%= r.customer?.name || r.customerSnapshot?.name || 'Walk-in' %></td><td><%= r.status %></td><td class="text-end"><%= formatMoney(r.totalRefundMinor) %></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/returns/<%= r.id %>">Open</a></td></tr><% }) %>
+</tbody></table></div></div>
+<%- include('../partials/pagination', { pagination }) %>

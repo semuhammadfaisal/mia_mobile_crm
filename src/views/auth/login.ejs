@@ -1,0 +1,70 @@
+<section class="login-shell">
+  <aside class="login-showcase" aria-label="Mobile Shop CRM overview">
+    <div class="login-showcase-glow login-showcase-glow-one"></div>
+    <div class="login-showcase-glow login-showcase-glow-two"></div>
+    <div class="login-showcase-content">
+      <a class="auth-brand auth-brand-light" href="/login" aria-label="Mobile Shop CRM home">
+        <span class="brand-mark"><i class="bi bi-phone" aria-hidden="true"></i></span>
+        <span><strong>Mobile Shop CRM</strong><small>Retail operations, connected</small></span>
+      </a>
+
+      <div class="login-message">
+        <span class="login-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Built for mobile retailers</span>
+        <h2>Run your entire shop from one reliable workspace.</h2>
+        <p>Keep sales, inventory, repairs, installments and customer balances organized—with every important action traceable.</p>
+      </div>
+
+      <div class="login-benefits" aria-label="Platform benefits">
+        <div class="login-benefit"><span><i class="bi bi-upc-scan"></i></span><div><strong>IMEI-level control</strong><small>Follow every device from purchase to sale and warranty.</small></div></div>
+        <div class="login-benefit"><span><i class="bi bi-graph-up-arrow"></i></span><div><strong>Clear business insights</strong><small>Understand stock, sales, profit and receivables.</small></div></div>
+        <div class="login-benefit"><span><i class="bi bi-shield-check"></i></span><div><strong>Secure by design</strong><small>Role-based access, audit history and optional 2FA.</small></div></div>
+      </div>
+    </div>
+    <p class="login-showcase-footer"><span></span> Your business data stays protected</p>
+  </aside>
+
+  <div class="login-form-panel">
+    <div class="login-form-wrap">
+      <div class="auth-brand auth-brand-mobile">
+        <span class="brand-mark"><i class="bi bi-phone" aria-hidden="true"></i></span>
+        <span><strong>Mobile Shop CRM</strong><small>Retail operations, connected</small></span>
+      </div>
+
+      <div class="login-heading">
+        <span class="login-welcome-icon"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+        <h1>Welcome back</h1>
+        <p>Enter your details to access your workspace.</p>
+      </div>
+
+      <% if (errors?.length) { %>
+        <div class="alert auth-alert" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><div><strong>We couldn't sign you in</strong><span><%= errors[0].msg %></span></div></div>
+      <% } %>
+
+      <form method="post" action="/login" class="login-form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="returnTo" value="<%= typeof returnTo !== 'undefined' ? returnTo : '/dashboard' %>">
+
+        <div class="auth-field">
+          <label class="form-label" for="email">Email address</label>
+          <div class="auth-input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i><input class="form-control" id="email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus aria-describedby="emailHint" placeholder="you@example.com" value="<%= values?.email || '' %>"></div>
+          <small id="emailHint" class="form-hint">Use the email assigned to your staff account.</small>
+        </div>
+
+        <div class="auth-field">
+          <div class="auth-label-row"><label class="form-label" for="password">Password</label><span>Required</span></div>
+          <div class="auth-input-wrap"><i class="bi bi-lock" aria-hidden="true"></i><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button class="password-toggle" type="button" data-target="password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>
+        </div>
+
+        <details class="auth-advanced" <%= values?.code ? 'open' : '' %>>
+          <summary><span><i class="bi bi-shield-lock" aria-hidden="true"></i> Authenticator code</span><small>Only if 2FA is enabled</small></summary>
+          <div class="auth-code-field"><label class="visually-hidden" for="code">Six-digit authenticator code</label><input class="form-control" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="Six-digit authenticator code"><p>Enter the current six-digit code from your authenticator app.</p></div>
+        </details>
+
+        <button class="btn auth-submit" type="submit"><span class="button-label">Sign in securely</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </form>
+
+      <div class="auth-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Having trouble signing in? Contact your shop administrator.</span></div>
+      <p class="auth-copyright">© <%= new Date().getFullYear() %> Mobile Shop CRM</p>
+    </div>
+  </div>
+</section>

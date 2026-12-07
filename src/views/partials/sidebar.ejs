@@ -1,0 +1,46 @@
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <a class="brand-home" href="/dashboard" aria-label="Mobile Shop CRM dashboard">
+      <span class="brand-mark"><i class="bi bi-phone"></i></span>
+      <span class="brand-copy"><strong>Mobile Shop</strong><small>Retail command center</small></span>
+    </a>
+    <button class="sidebar-close d-lg-none" id="sidebarClose" type="button" aria-label="Close navigation"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <% if (can('sales.create')) { %>
+    <div class="sidebar-quick-action"><a href="/sales/new" class="quick-sale-link" title="Create a new sale"><i class="bi bi-plus-lg"></i><span>New sale</span><kbd>N</kbd></a></div>
+  <% } %>
+  <nav class="sidebar-nav" aria-label="Main navigation">
+    <div class="nav-label"><span>Workspace</span></div>
+    <a class="nav-link <%= currentPath.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard" title="Dashboard"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+    <% if (can('inventory.view')) { %>
+      <div class="nav-label mt-3">Inventory</div>
+      <a class="nav-link <%= currentPath.startsWith('/products') ? 'active' : '' %>" href="/products"><i class="bi bi-box-seam"></i><span>Products</span></a>
+      <a class="nav-link <%= currentPath === '/inventory/stock' ? 'active' : '' %>" href="/inventory/stock"><i class="bi bi-layers"></i><span>Stock overview</span></a>
+      <a class="nav-link <%= currentPath.startsWith('/inventory/serialized') ? 'active' : '' %>" href="/inventory/serialized"><i class="bi bi-upc-scan"></i><span>IMEI & serials</span></a>
+      <a class="nav-link <%= currentPath.startsWith('/inventory/movements') ? 'active' : '' %>" href="/inventory/movements"><i class="bi bi-arrow-left-right"></i><span>Stock movements</span></a>
+      <a class="nav-link <%= currentPath.startsWith('/inventory/master-data') ? 'active' : '' %>" href="/inventory/master-data"><i class="bi bi-tags"></i><span>Master data</span></a>
+    <% } %>
+    <% if (can('purchases.view') || can('suppliers.view')) { %><div class="nav-label mt-3">Purchasing</div><% } %>
+    <% if (can('purchases.view')) { %><a class="nav-link <%= currentPath.startsWith('/purchases') ? 'active' : '' %>" href="/purchases"><i class="bi bi-cart-check"></i><span>Purchases</span></a><% } %>
+    <% if (can('suppliers.view')) { %><a class="nav-link <%= currentPath.startsWith('/suppliers') ? 'active' : '' %>" href="/suppliers"><i class="bi bi-truck"></i><span>Suppliers</span></a><% } %>
+    <% if (can('sales.view') || can('customers.view') || can('expenses.view')) { %><div class="nav-label mt-3">Operations</div><% } %>
+    <% if (can('sales.view')) { %><a class="nav-link <%= currentPath.startsWith('/sales') || currentPath.startsWith('/returns') || currentPath.startsWith('/warranty') ? 'active' : '' %>" href="/sales"><i class="bi bi-receipt"></i><span>Sales & POS</span></a><% } %>
+    <% if (can('customers.view')) { %><a class="nav-link <%= currentPath.startsWith('/customers') || currentPath.startsWith('/payments') ? 'active' : '' %>" href="/customers"><i class="bi bi-people"></i><span>Customers</span></a><% } %>
+    <% if (can('expenses.view')) { %><a class="nav-link <%= currentPath.startsWith('/expenses') ? 'active' : '' %>" href="/expenses"><i class="bi bi-wallet2"></i><span>Expenses</span></a><% } %>
+    <% if (can('operations.view')) { %><a class="nav-link <%= currentPath.startsWith('/operations') ? 'active' : '' %>" href="/operations"><i class="bi bi-kanban"></i><span>Extended operations</span></a><% } %>
+    <% if (can('reports.view')) { %>
+      <div class="nav-label mt-3">Intelligence</div>
+      <a class="nav-link <%= currentPath.startsWith('/reports') ? 'active' : '' %>" href="/reports"><i class="bi bi-bar-chart"></i><span>Reports</span></a>
+      <a class="nav-link <%= currentPath.startsWith('/search') ? 'active' : '' %>" href="/search"><i class="bi bi-search"></i><span>Global search</span></a>
+    <% } %>
+    <% if (can('users.view') || can('roles.view') || can('settings.view')) { %>
+      <div class="nav-label mt-3">Administration</div>
+      <% if (can('users.view')) { %><a class="nav-link <%= currentPath.startsWith('/users') ? 'active' : '' %>" href="/users"><i class="bi bi-person-gear"></i><span>Users</span></a><% } %>
+      <a class="nav-link <%= currentPath.startsWith('/users/security') ? 'active' : '' %>" href="/users/security/two-factor"><i class="bi bi-shield-lock"></i><span>My security</span></a>
+      <% if (can('roles.view')) { %><a class="nav-link <%= currentPath.startsWith('/roles') ? 'active' : '' %>" href="/roles"><i class="bi bi-shield-check"></i><span>Roles & permissions</span></a><% } %>
+      <% if (can('settings.view')) { %><a class="nav-link <%= currentPath.startsWith('/settings') ? 'active' : '' %>" href="/settings"><i class="bi bi-sliders"></i><span>Business settings</span></a><% } %>
+      <% if (can('audit.view')) { %><a class="nav-link <%= currentPath.startsWith('/audit') ? 'active' : '' %>" href="/audit"><i class="bi bi-clock-history"></i><span>Audit log</span></a><% } %>
+    <% } %>
+  </nav>
+  <div class="sidebar-footer"><span class="system-status-icon"><i class="bi bi-check2"></i></span><span class="sidebar-footer-copy"><strong>System online</strong><small>All services operational</small></span></div>
+</aside><div class="sidebar-backdrop" id="sidebarBackdrop"></div>

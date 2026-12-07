@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Recorded supplier payment summary', description: 'Recorded supplier payments in the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Supplier</th><th class="text-end">Payments</th><th class="text-end">Total</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.supplier %></td><td class="text-end"><%= r.count %></td><td class="text-end"><%= formatMoney(r.total) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="3" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

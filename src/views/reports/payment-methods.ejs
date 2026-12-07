@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Payment method report', description: 'Posted customer collections by payment method.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Method</th><th class="text-end">Count</th><th class="text-end">Amount</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.method %></td><td class="text-end"><%= r.count %></td><td class="text-end"><%= formatMoney(r.total) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="3" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

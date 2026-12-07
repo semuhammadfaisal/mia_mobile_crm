@@ -1,0 +1,32 @@
+<%- include('../partials/page-header',{heading:`Invoice ${sale.invoiceNumber}`,description:`${sale.customerSnapshot?.name||'Walk-in'} · ${formatDate(sale.saleDate)}`,actions:`<a class="btn btn-outline-secondary" href="/sales/${sale.id}/invoice" target="_blank"><i class="bi bi-printer"></i> Print</a>${sale.status==='draft'?` <a class="btn btn-outline-primary" href="/sales/${sale.id}/edit">Edit draft</a>`:''}`}) %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Status</div><span class="badge text-bg-light"><%= sale.status %></span></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Payment</div><span class="badge <%= sale.paymentStatus==='paid'?'text-bg-success':'text-bg-warning' %>"><%= sale.paymentStatus %></span></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Total</div><strong><%= formatMoney(sale.totalMinor) %></strong></div></div></div>
+  <div class="col-md-3"><div class="card panel-card"><div class="card-body"><div class="text-muted small">Outstanding</div><strong><%= formatMoney(sale.outstandingMinor) %></strong></div></div></div>
+</div>
+<div class="card panel-card mb-4"><div class="card-header bg-white"><strong>Items</strong></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Product</th><th>IMEI/Serial</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Discount</th><th class="text-end">Tax</th><th class="text-end">Total</th></tr></thead><tbody>
+<% sale.lines.forEach(l => { %><tr><td><strong><%= l.productName %></strong><div class="text-muted small"><%= l.sku %></div></td><td><%= [l.imei1,l.imei2,l.serialNumber].filter(Boolean).join(' / ') || '—' %></td><td class="text-end"><%= l.quantity %></td><td class="text-end"><%= formatMoney(l.unitPriceMinor) %></td><td class="text-end"><%= formatMoney(l.discountMinor) %></td><td class="text-end"><%= formatMoney(l.taxMinor) %></td><td class="text-end"><%= formatMoney(l.lineTotalMinor) %></td></tr><% }) %>
+</tbody></table></div></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card panel-card"><div class="card-body"><div class="row g-2"><div class="col-md-6"><div class="text-muted small">Customer</div><strong><%= sale.customerSnapshot?.name || 'Walk-in' %></strong><div><%= sale.customerSnapshot?.phone || '' %></div></div><div class="col-md-6"><div class="text-muted small">Payment method</div><strong><%= sale.paymentMethod || '—' %></strong><% if(sale.dueDate){ %><div class="text-muted small">Due <%= formatDate(sale.dueDate) %></div><% } %></div><div class="col-12"><div class="text-muted small">Notes</div><div><%= sale.notes || '—' %></div></div></div></div></div>
+    <% if (sale.status === 'confirmed' && can('sales.refund')) { %><div class="mt-3"><a class="btn btn-outline-warning" href="/returns/new?sale=<%= sale.id %>">Create return</a> <a class="btn btn-outline-info" href="/warranty/new?sale=<%= sale.id %>">Create warranty case</a></div><% } %>
+  </div>
+  <div class="col-lg-5">
+    <div class="card panel-card"><div class="card-body">
+      <div class="summary-box"><span>Subtotal</span><strong><%= formatMoney(sale.subtotalMinor) %></strong></div>
+      <div class="summary-box mt-2"><span>Discount</span><strong><%= formatMoney(sale.discountMinor + sale.lines.reduce((s,l)=>s+l.discountMinor,0)) %></strong></div>
+      <div class="summary-box mt-2"><span>Tax</span><strong><%= formatMoney(sale.taxMinor) %></strong></div>
+      <div class="summary-box mt-2"><span>Total</span><strong><%= formatMoney(sale.totalMinor) %></strong></div>
+      <div class="summary-box mt-2"><span>Paid</span><strong><%= formatMoney(sale.paidMinor) %></strong></div>
+      <div class="summary-box mt-2"><span>Outstanding</span><strong><%= formatMoney(sale.outstandingMinor) %></strong></div>
+    </div>
+    <div class="card-footer">
+      <% if (sale.status === 'draft' && can('sales.create')) { %><form method="post" action="/sales/<%= sale.id %>/confirm" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary">Confirm sale</button></form><% } %>
+      <% if ((sale.status === 'draft' || sale.status === 'confirmed') && can('sales.cancel')) { %>
+      <form method="post" action="/sales/<%= sale.id %>/reverse" class="mt-2" data-confirm="Reverse/cancel this sale? Stock and financial entries will be compensated."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="input-group"><input class="form-control" name="reason" placeholder="Reason" required minlength="3"><button class="btn btn-outline-danger">Reverse</button></div></form>
+      <% } %>
+    </div></div>
+  </div>
+</div>

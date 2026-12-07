@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: typeof movementLabel !== 'undefined' ? movementLabel : 'Stock movement report', description: 'Stock movement ledger entries for the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query, extraFilters: `<div class="col-md-2"><label class="form-label">Type</label><input class="form-control" name="type" value="${query.type||''}" placeholder="movement type"></div>` }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Date</th><th>Product</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Resulting</th><th>User</th><th>Reason</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><%= formatDate(r.createdAt) %></td><td><%= r.product?.name || '' %> <small class="text-muted"><%= r.product?.sku || '' %></small></td><td><%= r.movementType %></td><td class="text-end"><%= r.quantityChange %></td><td class="text-end"><%= r.resultingQuantity %></td><td><%= r.responsibleUser?.name || '' %></td><td><%= r.reason || '' %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="7" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

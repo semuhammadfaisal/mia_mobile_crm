@@ -1,0 +1,12 @@
+<%- include('../partials/page-header', { heading: 'Global search', description: 'Permission-aware search across customers, products, IMEI/serials, invoices, suppliers, and purchases.' }) %>
+<form class="mb-4" method="get" action="/search"><div class="input-group"><input class="form-control" name="q" value="<%= q %>" placeholder="Search name, phone, SKU, IMEI, invoice, supplier, purchase reference..." autofocus><button class="btn btn-primary">Search</button></div></form>
+<% if (!q) { %><div class="text-muted">Enter a search term.</div><% } %>
+<% const sections = [['Customers','customers',r=>`/customers/${r._id}`,r=>`${r.name} · ${r.phone||''}`],['Products','products',r=>`/products/${r._id}`,r=>`${r.name} · ${r.sku}`],['Invoices','invoices',r=>`/sales/${r._id}`,r=>`${r.invoiceNumber} · ${r.customerSnapshot?.name||''}`],['Suppliers','suppliers',r=>`/suppliers/${r._id}`,r=>`${r.name} · ${r.phone||''}`],['Purchases','purchases',r=>`/purchases/${r._id}`,r=>`${r.purchaseNumber} · ${r.supplier?.name||''}`],['IMEI / Serials','serialized',r=>`/inventory/serialized`,r=>`${r.product?.name||''} · ${r.imei1||r.serialNumber||r.imei2||''} · ${r.status}`]]; %>
+<div class="row g-3">
+  <% sections.forEach(([label,key,href,text]) => { const rows = results[key] || []; if (!q) return; %>
+    <div class="col-12 col-xl-6"><div class="card shadow-sm h-100"><div class="card-body"><h6 class="card-title"><%= label %> <span class="badge text-bg-light"><%= rows.length %></span></h6>
+      <% if (!rows.length) { %><div class="text-muted small">No matches.</div><% } %>
+      <div class="list-group list-group-flush"><% rows.forEach(r => { %><a class="list-group-item list-group-item-action" href="<%= href(r) %>"><%= text(r) %></a><% }) %></div>
+    </div></div></div>
+  <% }) %>
+</div>

@@ -1,0 +1,16 @@
+const router = require('express').Router();
+const controller = require('../controllers/userController');
+const validators = require('../validators/userValidators');
+const validate = require('../middleware/validation');
+const authorize = require('../middleware/authorize');
+const asyncHandler = require('../utils/asyncHandler');
+router.get('/security/two-factor', asyncHandler(controller.twoFactor));
+router.post('/security/two-factor/enable', asyncHandler(controller.enableTwoFactor));
+router.post('/security/two-factor/disable', asyncHandler(controller.disableTwoFactor));
+router.get('/', authorize('users.view'), asyncHandler(controller.index));
+router.get('/new', authorize('users.create'), asyncHandler(controller.showCreate));
+router.post('/', authorize('users.create'), validators.create, validate({ redirect: () => '/users/new' }), asyncHandler(controller.create));
+router.get('/:id/edit', authorize('users.edit'), asyncHandler(controller.showEdit));
+router.put('/:id', authorize('users.edit'), validators.update, validate({ redirect: (req) => `/users/${req.params.id}/edit` }), asyncHandler(controller.update));
+router.post('/:id/reset-password', authorize('users.manage'), validators.resetPassword, validate({ redirect: (req) => `/users/${req.params.id}/edit` }), asyncHandler(controller.resetPassword));
+module.exports = router;

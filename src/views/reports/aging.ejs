@@ -1,0 +1,11 @@
+<%- include('../partials/page-header', { heading: 'Receivables aging', description: 'Outstanding invoice balances by aging bucket. Balances without due dates are classified separately.' }) %>
+<form class="card shadow-sm mb-3 d-print-none" method="get"><div class="card-body row g-2 align-items-end"><div class="col-md-auto ms-auto"><% if (can('reports.export')) { %><a class="btn btn-outline-success" href="/reports/receivables/aging?export=csv">CSV</a><% } %> <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button></div></div></form>
+<div class="row g-3 mb-3">
+  <% [['Current',buckets.current],['1-30 days',buckets.d1_30],['31-60 days',buckets.d31_60],['61-90 days',buckets.d61_90],['Over 90 days',buckets.over90],['No due date',buckets.noDueDate]].forEach(([l,v])=>{ %>
+    <div class="col-md-4 col-xl-2"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small"><%= l %></div><div class="fw-semibold"><%= formatMoney(v) %></div></div></div></div>
+  <% }) %>
+</div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Invoice</th><th>Customer</th><th>Due date</th><th class="text-end">Outstanding</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><a href="/sales/<%= r._id %>"><%= r.invoiceNumber %></a></td><td><%= r.customer?.name || r.customerSnapshot?.name || '' %></td><td><%= r.dueDate ? formatDate(r.dueDate) : 'No due date' %></td><td class="text-end"><%= formatMoney(r.outstandingMinor) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="4" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

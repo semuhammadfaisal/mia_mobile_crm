@@ -1,0 +1,21 @@
+const router = require('express').Router();
+const c = require('../controllers/saleController');
+const v = require('../validators/phase3Validators');
+const validate = require('../middleware/validation');
+const authorize = require('../middleware/authorize');
+const ah = require('../utils/asyncHandler');
+const { body } = require('express-validator');
+
+router.get('/', authorize('sales.view'), ah(c.index));
+router.get('/new', authorize('sales.create'), ah(c.pos));
+router.get('/pos', authorize('sales.create'), ah(c.pos));
+router.get('/search-products', authorize('sales.view'), ah(c.searchProducts));
+router.get('/units/:productId', authorize('sales.view'), ah(c.availableUnits));
+router.post('/', authorize('sales.create'), v.sale, validate({ redirect: () => '/sales/pos' }), ah(c.create));
+router.get('/:id/edit', authorize('sales.edit'), ah(c.edit));
+router.put('/:id', authorize('sales.edit'), v.sale, validate({ redirect: (req) => `/sales/${req.params.id}/edit` }), ah(c.update));
+router.post('/:id/confirm', authorize('sales.create'), ah(c.confirm));
+router.post('/:id/reverse', authorize('sales.cancel'), body('reason').trim().isLength({ min: 3, max: 500 }), validate({ redirect: (req) => `/sales/${req.params.id}` }), ah(c.reverse));
+router.get('/:id/invoice', authorize('sales.view'), ah(c.invoice));
+router.get('/:id', authorize('sales.view'), ah(c.show));
+module.exports = router;

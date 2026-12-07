@@ -1,0 +1,6 @@
+<%- include('../partials/page-header',{heading:'Warranty cases',description:'Track warranty claims, replacements, and resolutions.',actions:'<a class="btn btn-primary" href="/warranty/new">New case</a>'}) %>
+<div class="card panel-card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Case</th><th>Invoice</th><th>Customer</th><th>Product</th><th>Status</th><th>Resolution</th><th></th></tr></thead><tbody>
+<% if(!items.length){ %><tr><td colspan="7"><div class="empty-state"><i class="bi bi-shield-check"></i><h3>No warranty cases</h3></div></td></tr><% } %>
+<% items.forEach(w => { %><tr><td><strong><%= w.caseNumber %></strong></td><td><%= w.sale?.invoiceNumber || '—' %></td><td><%= w.customer?.name || w.customerSnapshot?.name || '—' %></td><td><%= w.product?.name || '—' %><div class="text-muted small"><%= [w.serializedUnit?.imei1,w.serializedUnit?.serialNumber].filter(Boolean).join(' ') %></div></td><td><span class="badge text-bg-light"><%= w.status %></span></td><td><%= w.resolution %></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/warranty/<%= w.id %>">Open</a></td></tr><% }) %>
+</tbody></table></div></div>
+<%- include('../partials/pagination', { pagination }) %>

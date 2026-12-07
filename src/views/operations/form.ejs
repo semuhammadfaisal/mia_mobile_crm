@@ -1,0 +1,16 @@
+<%- include('../partials/page-header',{heading:`New ${config.label}`,description:config.description}) %>
+<form method="post" action="/operations/<%= module %>" class="card panel-card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card-body form-section"><div class="row g-3">
+  <div class="col-md-8"><label class="form-label">Title / summary</label><input class="form-control" name="title" maxlength="180" required></div>
+  <div class="col-md-4"><label class="form-label">Initial status</label><select class="form-select" name="status"><% config.statuses.forEach(s=>{ %><option value="<%= s %>"><%= s.replaceAll('_',' ') %></option><% }) %></select></div>
+  <div class="col-md-4"><label class="form-label">Customer</label><select class="form-select" name="customer"><option value="">None</option><% customers.forEach(x=>{ %><option value="<%= x.id %>"><%= x.name %> · <%= x.phone %></option><% }) %></select></div>
+  <div class="col-md-4"><label class="form-label">Supplier</label><select class="form-select" name="supplier"><option value="">None</option><% suppliers.forEach(x=>{ %><option value="<%= x.id %>"><%= x.name %></option><% }) %></select></div>
+  <div class="col-md-4"><label class="form-label">Product</label><select class="form-select" name="product"><option value="">None</option><% products.forEach(x=>{ %><option value="<%= x.id %>"><%= x.name %> · <%= x.sku %></option><% }) %></select></div>
+  <div class="col-md-4"><label class="form-label">Assigned staff</label><select class="form-select" name="assignedTo"><option value="">Unassigned</option><% users.forEach(x=>{ %><option value="<%= x.id %>"><%= x.name %></option><% }) %></select></div>
+  <div class="col-md-2"><label class="form-label">Branch code</label><input class="form-control" name="branchCode"></div>
+  <div class="col-md-3"><label class="form-label">Total amount</label><input class="form-control" type="number" name="amount" min="0" step="0.01"></div>
+  <div class="col-md-3"><label class="form-label">Paid amount</label><input class="form-control" type="number" name="paid" min="0" step="0.01"></div>
+  <div class="col-md-3"><label class="form-label">Due date</label><input class="form-control" type="date" name="dueDate"></div>
+  <div class="col-md-3"><label class="form-label">Scheduled time</label><input class="form-control" type="datetime-local" name="scheduledAt"></div>
+  <% config.fields.forEach(field=>{ %><div class="col-md-6"><label class="form-label text-capitalize"><%= field.replaceAll('_',' ').replace(/([A-Z])/g,' $1') %></label><input class="form-control" name="<%= field %>"></div><% }) %>
+  <div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="3" maxlength="4000"></textarea></div>
+</div></div><div class="card-footer text-end"><a class="btn btn-light" href="/operations/<%= module %>">Cancel</a> <button class="btn btn-primary">Create</button></div></form>

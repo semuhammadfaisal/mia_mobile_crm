@@ -1,0 +1,19 @@
+<%- include('../partials/page-header', { heading: 'Reports & analytics', description: 'Turn operational records into clear sales, stock, purchasing, receivables, and financial insights.' }) %>
+<section class="report-hero">
+  <div><span><i class="bi bi-stars"></i></span><div><small>Intelligence center</small><h2>Choose the question you want to answer</h2><p>Every report uses persisted business records and respects your role permissions.</p></div></div>
+  <a href="/search"><i class="bi bi-search"></i> Search everything</a>
+</section>
+<% const reportGroups=[
+  {title:'Sales performance',subtitle:'Revenue, products, staff, customers, and payment trends',icon:'graph-up-arrow',tone:'blue',links:[['Sales overview','/reports/sales','calendar-range'],['By product','/reports/sales/by-product','box-seam'],['By brand','/reports/sales/by-brand','award'],['Staff performance','/reports/sales/by-staff','people'],['By customer','/reports/sales/by-customer','person-lines-fill'],['Returns','/reports/sales/returns','arrow-return-left'],['Payment methods','/reports/sales/payment-methods','credit-card']]},
+  {title:'Inventory control',subtitle:'Availability, valuation, identifiers, and movement history',icon:'boxes',tone:'green',links:[['Stock & valuation','/reports/inventory','layers'],['Low stock','/reports/inventory?stock=low','exclamation-triangle'],['Out of stock','/reports/inventory?stock=out','x-octagon'],['Serialized units','/reports/inventory/serialized','upc-scan'],['IMEI history','/reports/inventory/imei-history','clock-history'],['Movements','/reports/inventory/movements','arrow-left-right'],['Adjustments','/reports/inventory/adjustments','plus-slash-minus']]},
+  {title:'Purchasing & suppliers',subtitle:'Costs, purchases, suppliers, payments, and payables',icon:'truck',tone:'orange',links:[['Purchase history','/reports/purchases','cart-check'],['By supplier','/reports/purchases/by-supplier','truck'],['By product','/reports/purchases/by-product','box'],['Cost history','/reports/purchases/cost-history','graph-down-arrow'],['Supplier payments','/reports/purchases/supplier-payments','cash-coin'],['Supplier payables','/reports/purchases/supplier-payables','wallet2']]},
+  {title:'Customers & receivables',subtitle:'Balances, overdue accounts, aging, and collections',icon:'people',tone:'violet',links:[['Outstanding balances','/reports/receivables','person-exclamation'],['Overdue receivables','/reports/receivables/overdue','alarm'],['Aging analysis','/reports/receivables/aging','hourglass-split'],['Collections','/reports/receivables/collections','cash-stack'],['Credit sales','/reports/receivables/credit-sales','receipt-cutoff']]},
+  {title:'Financial overview',subtitle:'Operational profit, expenses, refunds, and cash collections',icon:'pie-chart',tone:'teal',links:[['Financial summary','/reports/financial','bar-chart'],['Expense analysis','/reports/expenses','wallet2'],['Returns & refunds','/reports/sales/returns','arrow-counterclockwise'],['Collections summary','/reports/receivables/collections','bank']]}
+]; %>
+<section class="report-library"><% reportGroups.forEach(group=>{ %>
+  <article class="report-group-card">
+    <header><span class="<%= group.tone %>"><i class="bi bi-<%= group.icon %>"></i></span><div><h2><%= group.title %></h2><p><%= group.subtitle %></p></div><em><%= group.links.length %> reports</em></header>
+    <div><% group.links.forEach(([label,href,icon])=>{ %><a href="<%= href %>"><i class="bi bi-<%= icon %>"></i><span><%= label %></span><i class="bi bi-chevron-right"></i></a><% }) %></div>
+  </article>
+<% }) %></section>
+<div class="report-disclaimer"><i class="bi bi-info-circle"></i><span><strong>Operational reporting</strong><small>Financial figures are management estimates and not audited statements.</small></span></div>

@@ -1,0 +1,9 @@
+{
+  "name": "Mobile Shop CRM",
+  "short_name": "Shop CRM",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2457d6",
+  "icons": []
+}

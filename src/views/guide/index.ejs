@@ -1,0 +1,181 @@
+<% const operations = [
+  ['Repair jobs','tools','Track device faults, diagnosis, parts, labour, technician assignment and delivery.','Create a job, record the IMEI and fault, update the repair stage, add costs, then mark it ready and delivered.'],
+  ['Cash shifts','cash-stack','Control opening cash, sales cash, withdrawals, expected cash and closing variance.','Open the shift before trading, record cash movements, count the drawer and close only after reviewing the variance.'],
+  ['Installments','calendar2-check','Manage financed sales, down payments, schedules, overdue amounts and balances.','Create the plan against a customer, define frequency and installment amount, then post every collection as it arrives.'],
+  ['Trade-ins','arrow-left-right','Inspect customer devices, record IMEIs, value them and convert accepted units into stock.','Record device condition, inspection notes and valuation; accept or reject the offer, then complete inventory intake.'],
+  ['Branches & warehouses','buildings','Maintain branch identity, managers, contact details and warehouse configuration.','Create each location with a unique code and keep inactive branches for history instead of deleting them.'],
+  ['Backup jobs','database-check','Monitor backup schedules, retention, destinations and restore-verification results.','Schedule recurring backups, confirm completion and periodically record a successful restore test.'],
+  ['Notifications','chat-dots','Prepare SMS, WhatsApp and email reminders for customers or staff.','Choose the channel and recipient, verify the message, schedule or send it, and review failed deliveries.'],
+  ['Barcode labels','upc-scan','Create product, IMEI, serial-number and QR label print jobs.','Select the record and label format, enter quantity, preview the value and record the job as printed.'],
+  ['Quotations','file-earmark-text','Create customer estimates with validity dates, discounts and stock reservations.','Add items and prices, set the expiry date, send the quote, then convert accepted quotes into sales.'],
+  ['Purchase orders','clipboard-check','Plan supplier orders before goods are received and track partial delivery.','Select a supplier, add requested quantities and expected date, approve and send, then update received quantities.'],
+  ['Reorder planner','arrow-repeat','Turn minimum stock, sales velocity and lead time into purchase suggestions.','Review suggested quantities, adjust for expected demand, approve useful suggestions and dismiss outdated ones.'],
+  ['Stocktakes','clipboard-data','Run full or cycle counts and review differences before adjusting inventory.','Define the count scope, freeze the count sheet, enter physical quantities, review variance and approve corrections.'],
+  ['Loyalty accounts','star','Track customer points, tiers, rewards and store credit.','Open an account for a customer, post earned or redeemed points and review the balance before applying rewards.'],
+  ['Commissions','bullseye','Calculate staff targets, rates and return-adjusted payouts.','Create the rule and period, assign staff, calculate eligible sales, approve the result and mark it paid.'],
+  ['Accounting journals','journal-bookmark','Record balanced operational debit and credit batches.','Choose the period, enter equal debit and credit totals, review the reference and post; reverse rather than delete mistakes.'],
+  ['Gateway settlements','credit-card','Reconcile card or digital-payment provider transactions, fees and settlements.','Record the provider transaction ID, gross amount and fee, then match the settlement date and final status.'],
+  ['Online orders','bag','Track website and WhatsApp orders from confirmation through courier delivery.','Capture the channel and address, confirm stock, pack the order, add tracking and update the delivery status.'],
+  ['Offline sync','cloud-arrow-up','Monitor device synchronization queues, conflicts and failures.','Review queued devices and record counts, resolve conflicts deliberately and retry only after correcting failed records.']
+]; %>
+
+<section class="guide-hero" id="guide-top">
+  <div class="guide-hero-copy">
+    <span class="guide-eyebrow"><i class="bi bi-journal-check"></i> Complete operating manual</span>
+    <h1>Mobile Shop CRM User Guide</h1>
+    <p>Learn what every section is for, how to use it correctly, and how information moves from purchasing to stock, sales, customer accounts and business reports.</p>
+    <div class="guide-hero-actions"><a class="btn btn-light" href="#quick-start"><i class="bi bi-play-circle me-2"></i>Start here</a><a class="btn btn-outline-light" href="#daily-workflows"><i class="bi bi-signpost-split me-2"></i>Daily workflows</a></div>
+  </div>
+  <div class="guide-hero-stat"><span>11</span><strong>Guide chapters</strong><small>All CRM workspaces covered</small></div>
+</section>
+
+<div class="guide-layout">
+  <aside class="guide-nav-card" aria-label="Guide contents">
+    <div class="guide-nav-title"><i class="bi bi-list-nested"></i><span><strong>On this page</strong><small>Jump to a chapter</small></span></div>
+    <nav>
+      <a href="#quick-start"><i class="bi bi-rocket-takeoff"></i>Quick start</a>
+      <a href="#dashboard"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+      <a href="#inventory"><i class="bi bi-box-seam"></i>Inventory</a>
+      <a href="#purchasing"><i class="bi bi-cart-check"></i>Purchasing</a>
+      <a href="#sales"><i class="bi bi-receipt"></i>Sales & customers</a>
+      <a href="#operations"><i class="bi bi-kanban"></i>Extended operations</a>
+      <a href="#intelligence"><i class="bi bi-bar-chart"></i>Intelligence</a>
+      <a href="#administration"><i class="bi bi-person-gear"></i>Administration</a>
+      <a href="#daily-workflows"><i class="bi bi-signpost-split"></i>Daily workflows</a>
+      <a href="#roles"><i class="bi bi-shield-check"></i>Roles & security</a>
+      <a href="#troubleshooting"><i class="bi bi-life-preserver"></i>Troubleshooting</a>
+    </nav>
+    <a class="guide-back-top" href="#guide-top"><i class="bi bi-arrow-up"></i>Back to top</a>
+  </aside>
+
+  <div class="guide-content">
+    <section class="guide-section" id="quick-start">
+      <%- include('../partials/page-header', { heading: 'Quick start', description: 'The safest order for setting up and using a new shop.' }) %>
+      <div class="guide-step-grid">
+        <article><span>01</span><i class="bi bi-sliders"></i><h3>Configure the business</h3><p>Open <a href="/settings">Business settings</a>. Enter shop identity, currency, invoice numbering, payment methods, discounts, tax and low-stock defaults.</p></article>
+        <article><span>02</span><i class="bi bi-tags"></i><h3>Prepare master data</h3><p>Create categories, brands, models, variants, conditions, storage, colors and units before creating products.</p></article>
+        <article><span>03</span><i class="bi bi-truck"></i><h3>Add supply and stock</h3><p>Create suppliers and products, then confirm purchases or approved opening adjustments so every stock quantity has a traceable source.</p></article>
+        <article><span>04</span><i class="bi bi-receipt"></i><h3>Begin trading</h3><p>Use New Sale for POS transactions. Create named customers for credit sales, returns, warranty and payment history.</p></article>
+      </div>
+      <div class="guide-callout"><i class="bi bi-lightbulb"></i><div><strong>Golden rule</strong><p>Never change totals or stock by editing the database. Use purchases, sales, returns, payments, warranty actions and adjustments so ledgers and audit history stay accurate.</p></div></div>
+    </section>
+
+    <section class="guide-section" id="dashboard">
+      <div class="guide-section-heading"><span class="guide-section-icon"><i class="bi bi-grid-1x2"></i></span><div><small>Workspace overview</small><h2>Dashboard</h2><p>Your daily control center for sales, collections, stock risk, warranty work and recent activity.</p></div><a href="/dashboard">Open dashboard <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-topic-grid">
+        <article class="guide-topic"><h3>What it is used for</h3><p>Review key performance indicators and spot items that require action without opening several reports.</p><ul><li>Sales and collection totals</li><li>Receivables and overdue balances</li><li>Low-stock and stock-value signals</li><li>Recent sales, payments and open warranty cases</li></ul></article>
+        <article class="guide-topic"><h3>How to use it</h3><ol><li>Select the required date range.</li><li>Review KPI cards before charts.</li><li>Investigate unusual changes using the related report.</li><li>Open recent records directly for details.</li></ol><p class="guide-note">Cost and profit information appears only for authorized roles.</p></article>
+      </div>
+    </section>
+
+    <section class="guide-section" id="inventory">
+      <div class="guide-section-heading"><span class="guide-section-icon inventory"><i class="bi bi-box-seam"></i></span><div><small>Stock foundation</small><h2>Inventory</h2><p>Define the catalog, maintain quantities and trace every serialized device throughout its lifecycle.</p></div><a href="/products">Open products <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-module-list">
+        <article><i class="bi bi-box-seam"></i><div><h3>Products</h3><p><strong>Use for:</strong> Product identity, SKU, type, classification, cost, selling price, low-stock level and serialized tracking.</p><ol><li>Select New product.</li><li>Choose product type and master-data attributes.</li><li>Enter a unique SKU, prices and threshold.</li><li>Enable serialized tracking for phones or individually traceable devices.</li><li>Save; add quantity through a purchase or stock adjustment.</li></ol></div></article>
+        <article><i class="bi bi-layers"></i><div><h3>Stock overview</h3><p><strong>Use for:</strong> On-hand quantity, low-stock alerts, availability and valuation review.</p><p>Filter by category, brand, type or stock state. Open the product when a balance looks incorrect, then inspect its movements rather than overwriting the quantity.</p></div></article>
+        <article><i class="bi bi-upc-scan"></i><div><h3>IMEI & serials</h3><p><strong>Use for:</strong> Tracking each phone by IMEI 1, IMEI 2 or serial number.</p><p>Search any identifier to see product, supplier, purchase, status, customer, sale, warranty and return history. A serialized unit must be in stock before it can be selected in a sale.</p></div></article>
+        <article><i class="bi bi-arrow-left-right"></i><div><h3>Stock movements</h3><p><strong>Use for:</strong> The permanent explanation of every quantity change.</p><p>Movements identify purchases, sales, returns, warranty dispatch/receipt and adjustments. Use filters to investigate a product or date; never delete movement history.</p></div></article>
+        <article><i class="bi bi-tags"></i><div><h3>Master data</h3><p><strong>Use for:</strong> Consistent categories, brands, models, variants, conditions, storage, colors and units.</p><p>Create reusable values before product entry. Keep naming consistent, connect model data to the correct brand where applicable, and deactivate obsolete values instead of duplicating them.</p></div></article>
+        <article><i class="bi bi-clipboard2-check"></i><div><h3>Stock adjustments</h3><p><strong>Use for:</strong> Approved opening stock, corrections, gains, losses and damaged items.</p><ol><li>Select the product and adjustment type.</li><li>Enter quantity, cost and a precise reason.</li><li>Enter required IMEIs for serialized increases.</li><li>Review before approval because completion creates movement history.</li></ol></div></article>
+      </div>
+    </section>
+
+    <section class="guide-section" id="purchasing">
+      <div class="guide-section-heading"><span class="guide-section-icon purchasing"><i class="bi bi-cart-check"></i></span><div><small>Supply and payables</small><h2>Purchasing</h2><p>Receive stock from suppliers while preserving cost, device identifiers and outstanding payables.</p></div><a href="/purchases">Open purchasing <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-topic-grid">
+        <article class="guide-topic"><h3>Suppliers</h3><p><strong>Use for:</strong> Contact information, opening balance, purchase history, payments and current payable.</p><ol><li>Create the supplier before its first purchase.</li><li>Enter a unique phone and accurate opening payable.</li><li>Use the supplier page to review purchases and record payments.</li><li>Add a reference and note to every supplier payment.</li></ol></article>
+        <article class="guide-topic"><h3>Purchases</h3><p><strong>Use for:</strong> Stock receipts, acquisition cost and supplier debt.</p><ol><li>Select New purchase and supplier.</li><li>Enter invoice reference and purchase date.</li><li>Add products, quantities and unit costs.</li><li>For serialized products, enter one valid identifier set per unit.</li><li>Save as draft for review; confirm only when goods and totals are correct.</li></ol></article>
+      </div>
+      <div class="guide-warning"><i class="bi bi-exclamation-triangle"></i><div><strong>Confirmation has financial effects</strong><p>A confirmed purchase increases stock, creates device records, records stock movements and updates the supplier payable. Reverse a mistake with a reason; do not remove the record.</p></div></div>
+    </section>
+
+    <section class="guide-section" id="sales">
+      <div class="guide-section-heading"><span class="guide-section-icon operations"><i class="bi bi-receipt"></i></span><div><small>Front-counter operations</small><h2>Sales, customers and after-sales</h2><p>Complete retail sales, collect balances and manage the full customer service lifecycle.</p></div><a href="/sales/new">Start a new sale <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-module-list">
+        <article><i class="bi bi-cart-plus"></i><div><h3>New Sale / POS</h3><p><strong>Use for:</strong> Cash, card, transfer, walk-in and account sales.</p><ol><li>Select New Sale from the header.</li><li>Choose walk-in or a named customer.</li><li>Add products; choose the exact IMEI for serialized stock.</li><li>Verify quantity, price and line discount.</li><li>Enter payment method and amount paid. Add a due date for credit.</li><li>Save a draft for later review or confirm to finalize stock and the invoice.</li></ol></div></article>
+        <article><i class="bi bi-people"></i><div><h3>Customers</h3><p><strong>Use for:</strong> Contact details, account balance, ledger, purchases, payments, returns and warranty history.</p><p>Create a named customer whenever credit or after-sales traceability is required. Check the ledger to explain the current balance transaction by transaction.</p></div></article>
+        <article><i class="bi bi-cash-coin"></i><div><h3>Payments</h3><p><strong>Use for:</strong> Collecting customer receivables and allocating money to invoices.</p><ol><li>Select the customer.</li><li>Enter amount, date, method and reference.</li><li>Allocate against open sales where applicable.</li><li>Post and issue the receipt.</li><li>If wrong, reverse with a reason—never delete the receipt.</li></ol></div></article>
+        <article><i class="bi bi-wallet2"></i><div><h3>Expenses</h3><p><strong>Use for:</strong> Rent, salaries, utilities, marketing, courier and other operating costs.</p><p>Maintain clear expense categories. Record date, amount, method, description and reference. Reversal preserves the original entry and creates a reliable audit trail.</p></div></article>
+        <article><i class="bi bi-arrow-counterclockwise"></i><div><h3>Returns</h3><p><strong>Use for:</strong> Refunds, replacements, store credit and restocking returned goods.</p><ol><li>Find the original confirmed sale.</li><li>Select eligible lines and quantities.</li><li>Record condition and resolution.</li><li>Restock only sellable goods; damaged or warranty-hold items need the correct condition.</li><li>Verify the refund method and complete the case.</li></ol></div></article>
+        <article><i class="bi bi-shield-check"></i><div><h3>Warranty</h3><p><strong>Use for:</strong> Fault intake, review, repair, replacement, rejection or refund.</p><p>Link the case to the original sale and device, write a clear issue description, then update its stage as work progresses. Closing a case requires a final resolution and notes.</p></div></article>
+      </div>
+    </section>
+
+    <section class="guide-section" id="operations">
+      <div class="guide-section-heading"><span class="guide-section-icon extended"><i class="bi bi-kanban"></i></span><div><small>Specialist workflows</small><h2>Extended Operations</h2><p>Structured records for repair, finance, logistics, stock planning and multi-channel retail work.</p></div><a href="/operations">Open operations <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-callout"><i class="bi bi-info-circle"></i><div><strong>Common method</strong><p>Choose a module, create a record, add linked customer/supplier/product where relevant, assign an owner, enter amount and due date, then use status history to show progress. Notes should explain decisions, not repeat the title.</p></div></div>
+      <div class="guide-operations-grid">
+        <% operations.forEach(([name, icon, purpose, usage]) => { %>
+          <article><span><i class="bi bi-<%= icon %>"></i></span><div><h3><%= name %></h3><p><strong>Use for:</strong> <%= purpose %></p><small><strong>How:</strong> <%= usage %></small></div></article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="guide-section" id="intelligence">
+      <div class="guide-section-heading"><span class="guide-section-icon intelligence"><i class="bi bi-bar-chart"></i></span><div><small>Analysis and control</small><h2>Intelligence</h2><p>Convert operational records into sales, stock, purchasing, receivable and financial decisions.</p></div><a href="/reports">Open reports <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-report-groups">
+        <article><i class="bi bi-graph-up-arrow"></i><div><h3>Sales reports</h3><p>Sales summary, by product, brand, customer or staff, returns and credit sales. Use date filters consistently when comparing performance.</p></div></article>
+        <article><i class="bi bi-boxes"></i><div><h3>Inventory reports</h3><p>Stock position, serialized devices, IMEI history and movement history. Use these to reconcile quantities and investigate lifecycle events.</p></div></article>
+        <article><i class="bi bi-cart-check"></i><div><h3>Purchasing reports</h3><p>Purchase totals, supplier/product breakdown, cost history, payables and supplier payments. Use them for ordering and cash planning.</p></div></article>
+        <article><i class="bi bi-person-lines-fill"></i><div><h3>Customer reports</h3><p>Customer history and ledger, collections, receivables, overdue accounts and aging. Follow up oldest overdue balances first.</p></div></article>
+        <article><i class="bi bi-calculator"></i><div><h3>Financial reports</h3><p>Operational sales, collections, returns, expenses, inventory cost and cost of goods sold. These are management reports, not audited financial statements.</p></div></article>
+        <article><i class="bi bi-search"></i><div><h3>Global search</h3><p>Find products, customers, invoices, IMEIs and serials from one place. Use the header search or press <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p></div></article>
+      </div>
+      <div class="guide-note-wide"><i class="bi bi-funnel"></i><p><strong>Reporting practice:</strong> Confirm the date range, status filters and selected branch before interpreting totals. Export only after checking that the on-screen result matches the intended scope.</p></div>
+    </section>
+
+    <section class="guide-section" id="administration">
+      <div class="guide-section-heading"><span class="guide-section-icon administration"><i class="bi bi-person-gear"></i></span><div><small>Control and governance</small><h2>Administration</h2><p>Manage access, business rules, personal security and the permanent activity record.</p></div><a href="/settings">Open settings <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="guide-topic-grid three">
+        <article class="guide-topic"><h3><i class="bi bi-people me-2"></i>Users</h3><p>Create one account per staff member, assign the smallest suitable role, deactivate leavers promptly and use password reset instead of sharing credentials.</p></article>
+        <article class="guide-topic"><h3><i class="bi bi-shield-check me-2"></i>Roles & permissions</h3><p>Control who may view, create, edit, approve, cancel, export or manage each resource. Test a changed role before broad assignment.</p></article>
+        <article class="guide-topic"><h3><i class="bi bi-shield-lock me-2"></i>My security</h3><p>Enable two-factor authentication and protect recovery details. Never share an authenticator code or reuse a staff account.</p></article>
+        <article class="guide-topic"><h3><i class="bi bi-sliders me-2"></i>Business settings</h3><p>Maintain shop details, invoice numbering, currency, payment methods, tax, discounts and stock defaults. Review changes before saving.</p></article>
+        <article class="guide-topic"><h3><i class="bi bi-clock-history me-2"></i>Audit log</h3><p>Search who performed an action, when it occurred and which entity changed. Use it for investigation and accountability, not as an editable work queue.</p></article>
+        <article class="guide-topic"><h3><i class="bi bi-database-check me-2"></i>Data protection</h3><p>Keep backups monitored, test restoration, restrict administrative access and sign out on shared devices.</p></article>
+      </div>
+    </section>
+
+    <section class="guide-section" id="daily-workflows">
+      <div class="guide-section-heading"><span class="guide-section-icon workflow"><i class="bi bi-signpost-split"></i></span><div><small>End-to-end playbooks</small><h2>Daily workflows</h2><p>Recommended sequences that keep stock and financial records synchronized.</p></div></div>
+      <div class="guide-workflows">
+        <article><span>1</span><div><h3>Receive new phones</h3><p>Supplier → product check → new purchase → enter each IMEI → review totals → confirm purchase → verify IMEIs in stock.</p></div></article>
+        <article><span>2</span><div><h3>Complete a cash sale</h3><p>New Sale → walk-in customer → add items/IMEI → enter full cash payment → confirm → print or open invoice.</p></div></article>
+        <article><span>3</span><div><h3>Complete a credit sale</h3><p>Create/select customer → add items → enter deposit and due date → confirm → collect later through Payments → monitor receivables.</p></div></article>
+        <article><span>4</span><div><h3>Handle a return</h3><p>Find original sale → create return → select line and quantity → inspect condition → choose refund/replacement → complete → verify stock and customer ledger.</p></div></article>
+        <article><span>5</span><div><h3>Handle a warranty claim</h3><p>Find original sale/IMEI → create warranty case → receive device → diagnose → repair, replace, refund or reject → document resolution → close.</p></div></article>
+        <article><span>6</span><div><h3>Close the day</h3><p>Review dashboard → reconcile cash shift and payment methods → check draft sales → post expenses → inspect low stock → back up and sign out.</p></div></article>
+      </div>
+    </section>
+
+    <section class="guide-section" id="roles">
+      <div class="guide-section-heading"><span class="guide-section-icon security"><i class="bi bi-shield-check"></i></span><div><small>Access model</small><h2>Roles and security</h2><p>Use least-privilege access and clear separation of responsibilities.</p></div></div>
+      <div class="table-responsive guide-table-wrap"><table class="table align-middle mb-0"><thead><tr><th>Role</th><th>Primary use</th><th>Typical access</th><th>Should not normally do</th></tr></thead><tbody>
+        <tr><td><strong>Owner / Administrator</strong></td><td>Business control and system governance</td><td>All modules, costs, settings, users and audit</td><td>Share the owner account</td></tr>
+        <tr><td><strong>Manager</strong></td><td>Daily approval and performance oversight</td><td>Operations, reports, reversals and approvals</td><td>Change owner-only security rules</td></tr>
+        <tr><td><strong>Cashier / Sales Staff</strong></td><td>POS and customer service</td><td>Sales and permitted customer actions</td><td>View sensitive cost/profit or manage users</td></tr>
+        <tr><td><strong>Inventory Staff</strong></td><td>Catalog, receiving and stock control</td><td>Products, suppliers, purchases and inventory</td><td>Process unauthorized refunds or admin changes</td></tr>
+      </tbody></table></div>
+      <div class="guide-security-grid"><article><i class="bi bi-key"></i><h3>Passwords</h3><p>Use a strong unique password, never share it and request an administrator reset if forgotten.</p></article><article><i class="bi bi-phone"></i><h3>2FA</h3><p>Enable two-factor authentication for privileged accounts and store recovery information securely.</p></article><article><i class="bi bi-box-arrow-right"></i><h3>Shared devices</h3><p>Sign out after each shift. Do not let the browser save passwords on a public counter computer.</p></article></div>
+    </section>
+
+    <section class="guide-section" id="troubleshooting">
+      <div class="guide-section-heading"><span class="guide-section-icon support"><i class="bi bi-life-preserver"></i></span><div><small>Resolve common issues</small><h2>Troubleshooting</h2><p>Safe checks to perform before asking an administrator for help.</p></div></div>
+      <div class="accordion guide-faq" id="guideFaq">
+        <% const faqs = [
+          ['I cannot see a menu or button','Your assigned role probably lacks the required permission. Confirm you are using the correct account, then ask an administrator to review the role.'],
+          ['A product cannot be sold','Check that the product is active and has enough stock. For serialized products, confirm an IMEI is present with the In stock status.'],
+          ['The customer balance looks wrong','Open the customer ledger and compare sales, payments, reversals, returns and adjustments in date order. Do not edit the balance directly.'],
+          ['A purchase or sale total is incorrect','If still a draft, edit the lines. If already confirmed, use the authorized reversal or return workflow and record a clear reason.'],
+          ['A form says the session expired','Refresh the page and submit again. If it continues, sign out and sign back in; avoid submitting an old form kept open for many hours.'],
+          ['The page shows a server error','Record the page, time and Request ID shown on the error screen. Give those details to the administrator so the matching log entry can be found.'],
+          ['Search does not find an IMEI','Try the full identifier without spaces. Then check purchase confirmation, serialized inventory status and whether the identifier was entered correctly.'],
+          ['Reports do not match expectations','Recheck the date range, record status, customer/supplier and branch filters. Draft or cancelled documents may be excluded by design.']
+        ]; faqs.forEach(([question, answer], index) => { %>
+          <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button <%= index ? 'collapsed' : '' %>" type="button" data-bs-toggle="collapse" data-bs-target="#guideFaq<%= index %>" aria-expanded="<%= index ? 'false' : 'true' %>"><%= question %></button></h3><div id="guideFaq<%= index %>" class="accordion-collapse collapse <%= index ? '' : 'show' %>" data-bs-parent="#guideFaq"><div class="accordion-body"><%= answer %></div></div></div>
+        <% }); %>
+      </div>
+      <div class="guide-support"><span><i class="bi bi-headset"></i></span><div><h3>When requesting support</h3><p>Provide your account name, the exact page, the action attempted, the time, visible message and Request ID. Never send your password or authenticator code.</p></div></div>
+    </section>
+  </div>
+</div>

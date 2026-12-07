@@ -1,0 +1,41 @@
+<% const allRecords=Object.values(groups).flat(); %>
+<%- include('../partials/page-header',{heading:'Product master data',description:'Keep catalog categories, brands, models, variants, and attributes clean and reusable.'}) %>
+<%- include('../partials/inventory-tabs') %>
+<section class="master-group-grid">
+  <% const groupIcons={category:'bi-grid',brand:'bi-award',model:'bi-phone',variant:'bi-diagram-2',condition:'bi-stars',storage:'bi-device-ssd',color:'bi-palette',unit:'bi-rulers'}; TYPES.forEach((type,index)=>{ %>
+    <a href="?type=<%= type %>" class="<%= query.type===type?'active':'' %>"><span class="tone-<%= index%4 %>"><i class="bi <%= groupIcons[type]||'bi-tag' %>"></i></span><div><strong><%= (groups[type]||[]).length %></strong><small><%= type %><%= type.endsWith('s')?'':'s' %></small></div><i class="bi bi-chevron-right"></i></a>
+  <% }) %>
+</section>
+<div class="master-data-layout">
+  <aside>
+    <form method="post" action="/inventory/master-data" class="inventory-card master-create-card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <header class="inventory-card-header"><div><span class="blue"><i class="bi bi-plus-lg"></i></span><div><h2>Add master record</h2><p>Create a reusable catalog value</p></div></div></header>
+      <div class="master-create-body">
+        <div class="inventory-field"><label>Group <b>Required</b></label><select class="form-select" name="type" required><% TYPES.forEach(type=>{ %><option value="<%= type %>"><%= type[0].toUpperCase()+type.slice(1) %></option><% }) %></select></div>
+        <div class="inventory-field"><label>Name <b>Required</b></label><input class="form-control" name="name" required maxlength="100" placeholder="Display name"></div>
+        <div class="inventory-form-grid"><div class="inventory-field"><label>Code</label><input class="form-control text-uppercase" name="code" maxlength="30" placeholder="Short code"></div><div class="inventory-field"><label>Parent record</label><select class="form-select" name="parent"><option value="">No parent</option><% allRecords.forEach(x=>{ %><option value="<%= x._id %>"><%= x.name %></option><% }) %></select></div></div>
+        <div class="inventory-field"><label>Description</label><textarea class="form-control" name="description" rows="3" placeholder="Optional internal description"></textarea></div>
+        <input type="hidden" name="isActive" value="false"><label class="inventory-toggle-card" for="masterActive"><span><strong>Active record</strong><small>Available when editing products</small></span><input class="form-check-input" type="checkbox" name="isActive" value="true" id="masterActive" checked></label>
+      </div>
+      <footer><button class="btn btn-primary w-100" <%= can('inventory.manage')?'':'disabled' %>><i class="bi bi-plus-lg me-1"></i>Add record</button></footer>
+    </form>
+  </aside>
+  <section class="inventory-card">
+    <div class="inventory-filter"><div class="inventory-filter-heading"><span><i class="bi bi-tags"></i></span><div><strong>Master records</strong><small><%= items.length %> values in the current view</small></div></div><form class="inventory-filter-form"><label class="inventory-search"><i class="bi bi-search"></i><input name="q" value="<%= query.q||'' %>" placeholder="Search name or code"></label><select class="form-select" name="type"><option value="">All groups</option><% TYPES.forEach(type=>{ %><option value="<%= type %>" <%= query.type===type?'selected':'' %>><%= type[0].toUpperCase()+type.slice(1) %></option><% }) %></select><button class="btn inventory-filter-button"><i class="bi bi-sliders"></i> Apply</button><% if(query.q||query.type){ %><a class="inventory-clear-filter" href="/inventory/master-data"><i class="bi bi-x-lg"></i></a><% } %></form></div>
+    <div class="master-record-list"><% items.forEach((item,index)=>{ %>
+      <article class="master-record">
+        <button type="button" data-bs-toggle="collapse" data-bs-target="#edit-<%= item.id %>" aria-expanded="false">
+          <span class="master-record-icon tone-<%= TYPES.indexOf(item.type)%4 %>"><i class="bi <%= groupIcons[item.type]||'bi-tag' %>"></i></span>
+          <span class="master-record-name"><strong><%= item.name %></strong><small><%= item.code||'No code' %></small></span>
+          <span class="master-record-group"><small>Group</small><strong><%= item.type %></strong></span>
+          <span class="master-record-parent"><small>Parent</small><strong><%= item.parent?.name||'None' %></strong></span>
+          <span class="inventory-status <%= item.isActive?'active':'inactive' %>"><i></i><%= item.isActive?'Active':'Inactive' %></span>
+          <i class="bi bi-chevron-down master-record-chevron"></i>
+        </button>
+        <div class="collapse master-record-edit" id="edit-<%= item.id %>"><form method="post" action="/inventory/master-data/<%= item.id %>?_method=PUT"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="type" value="<%= item.type %>"><div class="inventory-field"><label>Name</label><input class="form-control" name="name" value="<%= item.name %>" required></div><div class="inventory-field"><label>Code</label><input class="form-control" name="code" value="<%= item.code %>"></div><div class="inventory-field"><label>Description</label><input class="form-control" name="description" value="<%= item.description %>"></div><input type="hidden" name="isActive" value="false"><label class="master-active-check"><input class="form-check-input" name="isActive" type="checkbox" value="true" <%= item.isActive?'checked':'' %>><span>Active</span></label><button class="btn btn-primary" <%= can('inventory.manage')?'':'disabled' %>>Save changes</button></form></div>
+      </article>
+    <% }) %></div>
+    <% if(!items.length){ %><div class="inventory-empty"><span><i class="bi bi-tags"></i></span><h3>No master records found</h3><p>Change the filters or create a new reusable catalog value.</p></div><% } %>
+  </section>
+</div>

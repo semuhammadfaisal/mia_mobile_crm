@@ -1,0 +1,3 @@
+const csrf = require('../src/middleware/csrf');
+test('CSRF middleware creates a token for safe requests', () => { const req = { method: 'GET', session: {} }; const res = { locals: {} }; const next = jest.fn(); csrf(req, res, next); expect(req.session.csrfToken).toHaveLength(64); expect(res.locals.csrfToken).toBe(req.session.csrfToken); expect(next).toHaveBeenCalledWith(); });
+test('CSRF middleware rejects an invalid token', () => { const req = { method: 'POST', session: { csrfToken: 'a'.repeat(64) }, body: { _csrf: 'b'.repeat(64) }, get: jest.fn() }; const next = jest.fn(); csrf(req, { locals: {} }, next); expect(next.mock.calls[0][0]).toMatchObject({ statusCode: 403, code: 'INVALID_CSRF' }); });

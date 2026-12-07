@@ -1,0 +1,22 @@
+<% const additions=items.filter(m=>m.quantityChange>0).reduce((s,m)=>s+m.quantityChange,0); const removals=Math.abs(items.filter(m=>m.quantityChange<0).reduce((s,m)=>s+m.quantityChange,0)); %>
+<%- include('../partials/page-header',{heading:'Stock movement ledger',description:'A permanent, traceable record of every quantity change across inventory.'}) %>
+<%- include('../partials/inventory-tabs') %>
+<section class="ledger-summary">
+  <div><span class="blue"><i class="bi bi-journal-text"></i></span><p><small>Ledger entries</small><strong><%= items.length %></strong></p></div>
+  <div><span class="green"><i class="bi bi-arrow-down-left"></i></span><p><small>Units added</small><strong>+<%= additions %></strong></p></div>
+  <div><span class="red"><i class="bi bi-arrow-up-right"></i></span><p><small>Units removed</small><strong>-<%= removals %></strong></p></div>
+  <aside><i class="bi bi-shield-check"></i><span><strong>Immutable audit trail</strong><small>Entries cannot be edited after creation</small></span></aside>
+</section>
+<section class="inventory-card">
+  <div class="inventory-filter"><div class="inventory-filter-heading"><span><i class="bi bi-arrow-left-right"></i></span><div><strong>Movement history</strong><small>Review receipts, sales, and adjustments</small></div></div><form class="inventory-filter-form compact"><select class="form-select" name="type"><option value="">All movement types</option><% ['purchase','purchase_reversal','opening','adjustment_in','adjustment_out','damaged'].forEach(t=>{ %><option value="<%= t %>" <%= query.type===t?'selected':'' %>><%= t.replaceAll('_',' ') %></option><% }) %></select><button class="btn inventory-filter-button"><i class="bi bi-sliders"></i> Apply</button><% if(query.type){ %><a class="inventory-clear-filter" href="/inventory/movements"><i class="bi bi-x-lg"></i></a><% } %></form></div>
+  <div class="inventory-table-wrap"><table class="inventory-table ledger-table"><thead><tr><th>Date & time</th><th>Product / unit</th><th>Movement</th><th>Quantity change</th><th>Stock balance</th><% if(canViewCost){ %><th>Unit cost</th><% } %><th>Recorded by</th></tr></thead><tbody><% items.forEach(m=>{ const positive=m.quantityChange>0; %><tr>
+    <td><span class="ledger-date"><i class="bi bi-calendar3"></i><%= formatDate(m.createdAt) %></span></td>
+    <td><a class="inventory-product-cell compact" href="/products/<%= m.product?._id %>"><span class="inventory-product-icon <%= m.serializedUnit?'violet':'blue' %>"><i class="bi <%= m.serializedUnit?'bi-upc-scan':'bi-box-seam' %>"></i></span><span><strong><%= m.product?.name||'Unknown product' %></strong><small><%= m.serializedUnit?[m.serializedUnit.imei1,m.serializedUnit.serialNumber].filter(Boolean).join(' / '):m.product?.sku %></small></span></a></td>
+    <td><span class="movement-type <%= positive?'in':'out' %>"><i class="bi <%= positive?'bi-arrow-down-left':'bi-arrow-up-right' %>"></i><%= m.movementType.replaceAll('_',' ') %></span></td>
+    <td><span class="movement-change <%= positive?'positive':'negative' %>"><%= positive?'+':'' %><%= m.quantityChange %></span></td>
+    <td><span class="ledger-balance"><small><%= m.previousQuantity %></small><i class="bi bi-arrow-right"></i><strong><%= m.resultingQuantity %></strong></span></td>
+    <% if(canViewCost){ %><td class="inventory-money"><%= formatMoney(m.unitCostMinor) %></td><% } %>
+    <td><strong class="inventory-source"><%= m.responsibleUser?.name||'System' %></strong><small class="inventory-cell-sub"><%= m.reason||'No reason provided' %></small></td>
+  </tr><% }) %></tbody></table></div>
+  <% if(!items.length){ %><div class="inventory-empty"><span><i class="bi bi-journal-text"></i></span><h3>No movement entries found</h3><p>Purchases, sales, and adjustments will be recorded here.</p></div><% } %>
+</section>

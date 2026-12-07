@@ -1,0 +1,11 @@
+<%- include('../partials/page-header', { heading: 'Serialized inventory report', description: 'Serialized units and their current status.' }) %>
+<form class="card shadow-sm mb-3 d-print-none" method="get"><div class="card-body row g-2 align-items-end">
+  <div class="col-md-3"><label class="form-label">Search IMEI/Serial</label><input class="form-control" name="q" value="<%= query.q||'' %>"></div>
+  <div class="col-md-2"><label class="form-label">Status</label><select class="form-select" name="status"><option value="">All</option><% ['in_stock','sold','returned','under_warranty','damaged','unavailable'].forEach(s=>{ %><option value="<%= s %>" <%= query.status===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+  <div class="col-md-auto"><button class="btn btn-primary">Apply</button> <a class="btn btn-outline-secondary" href="/reports/inventory/serialized">Reset</a></div>
+  <div class="col-md-auto ms-auto"><% if (can('reports.export')) { const q=new URLSearchParams(query); q.set('export','csv'); %><a class="btn btn-outline-success" href="/reports/inventory/serialized?<%= q.toString() %>">CSV</a><% } %> <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button></div>
+</div></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Product</th><th>IMEI 1</th><th>IMEI 2</th><th>Serial</th><th>Status</th><th>Supplier</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><%= r.product?.name || '' %> <small class="text-muted"><%= r.product?.sku||'' %></small></td><td><%= r.imei1||'' %></td><td><%= r.imei2||'' %></td><td><%= r.serialNumber||'' %></td><td><%= r.status %></td><td><%= r.supplier?.name||'' %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="6" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

@@ -1,0 +1,13 @@
+<%- include('../partials/page-header', { heading: 'IMEI history report', description: 'Lookup serialized device lifecycle by IMEI or serial number.' }) %>
+<form class="card shadow-sm mb-3 d-print-none" method="get"><div class="card-body row g-2 align-items-end"><div class="col-md-4"><label class="form-label">IMEI / Serial</label><input class="form-control" name="q" value="<%= q || '' %>" placeholder="Enter IMEI or serial"></div><div class="col-md-auto"><button class="btn btn-primary">Search</button></div></div></form>
+<% items.forEach(u => { %>
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <h6><%= u.product?.name || '' %> <small class="text-muted"><%= u.product?.sku || '' %></small></h6>
+    <div class="small text-muted mb-2">IMEI1: <%= u.imei1||'-' %> | IMEI2: <%= u.imei2||'-' %> | Serial: <%= u.serialNumber||'-' %> | Status: <strong><%= u.status %></strong></div>
+    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>At</th><th>Status</th><th>Reason</th><th>Source</th></tr></thead><tbody>
+      <% (u.history||[]).slice().reverse().forEach(h => { %><tr><td><%= h.at ? formatDate(h.at) : '' %></td><td><%= h.status || '' %></td><td><%= h.reason || '' %></td><td><%= h.sourceType || '' %></td></tr><% }) %>
+      <% if (!(u.history||[]).length) { %><tr><td colspan="4" class="text-muted">No history.</td></tr><% } %>
+    </tbody></table></div>
+  </div></div>
+<% }) %>
+<% if (q && !items.length) { %><div class="text-muted">No serialized units matched.</div><% } %>

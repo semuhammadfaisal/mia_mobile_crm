@@ -1,0 +1,28 @@
+<nav class="workspace-tabs workspace-tabs-<%= workspaceName.toLowerCase() %>" aria-label="<%= workspaceName %> workspace">
+  <% if (workspaceName === 'Purchasing') { %>
+    <a class="<%= currentPath.startsWith('/purchases') ? 'active' : '' %>" href="/purchases"><i class="bi bi-cart-check"></i><span>Purchases</span></a>
+    <a class="<%= currentPath.startsWith('/suppliers') ? 'active' : '' %>" href="/suppliers"><i class="bi bi-truck"></i><span>Suppliers</span></a>
+    <% if (can('reports.view')) { %><a href="/reports/purchases"><i class="bi bi-graph-up"></i><span>Purchase reports</span></a><% } %>
+  <% } else if (workspaceName === 'Operations') { %>
+    <a class="<%= currentPath.startsWith('/sales') ? 'active' : '' %>" href="/sales"><i class="bi bi-receipt"></i><span>Sales</span></a>
+    <a class="<%= currentPath.startsWith('/customers') ? 'active' : '' %>" href="/customers"><i class="bi bi-people"></i><span>Customers</span></a>
+    <a class="<%= currentPath.startsWith('/payments') ? 'active' : '' %>" href="/payments"><i class="bi bi-cash-coin"></i><span>Payments</span></a>
+    <a class="<%= currentPath.startsWith('/expenses') ? 'active' : '' %>" href="/expenses"><i class="bi bi-wallet2"></i><span>Expenses</span></a>
+    <a class="<%= currentPath.startsWith('/returns') ? 'active' : '' %>" href="/returns"><i class="bi bi-arrow-return-left"></i><span>Returns</span></a>
+    <a class="<%= currentPath.startsWith('/warranty') ? 'active' : '' %>" href="/warranty"><i class="bi bi-shield-check"></i><span>Warranty</span></a>
+    <% if (can('operations.view')) { %><a class="<%= currentPath.startsWith('/operations') && !currentPath.startsWith('/operations/audit') ? 'active' : '' %>" href="/operations"><i class="bi bi-kanban"></i><span>Extended</span></a><% } %>
+  <% } else if (workspaceName === 'Intelligence') { %>
+    <a class="<%= currentPath === '/reports' ? 'active' : '' %>" href="/reports"><i class="bi bi-grid-1x2"></i><span>Report library</span></a>
+    <a class="<%= currentPath.startsWith('/reports/sales') ? 'active' : '' %>" href="/reports/sales"><i class="bi bi-graph-up-arrow"></i><span>Sales</span></a>
+    <a class="<%= currentPath.startsWith('/reports/inventory') ? 'active' : '' %>" href="/reports/inventory"><i class="bi bi-box-seam"></i><span>Inventory</span></a>
+    <a class="<%= currentPath.startsWith('/reports/financial') || currentPath.startsWith('/reports/expenses') ? 'active' : '' %>" href="/reports/financial"><i class="bi bi-pie-chart"></i><span>Financial</span></a>
+    <a class="<%= currentPath.startsWith('/reports/receivables') ? 'active' : '' %>" href="/reports/receivables"><i class="bi bi-hourglass-split"></i><span>Receivables</span></a>
+    <a class="<%= currentPath.startsWith('/search') ? 'active' : '' %>" href="/search"><i class="bi bi-search"></i><span>Global search</span></a>
+  <% } else if (workspaceName === 'Administration') { %>
+    <% if (can('users.view')) { %><a class="<%= currentPath.startsWith('/users') && !currentPath.startsWith('/users/security') ? 'active' : '' %>" href="/users"><i class="bi bi-person-gear"></i><span>Users</span></a><% } %>
+    <a class="<%= currentPath.startsWith('/users/security') ? 'active' : '' %>" href="/users/security/two-factor"><i class="bi bi-shield-lock"></i><span>My security</span></a>
+    <% if (can('roles.view')) { %><a class="<%= currentPath.startsWith('/roles') ? 'active' : '' %>" href="/roles"><i class="bi bi-shield-check"></i><span>Roles</span></a><% } %>
+    <% if (can('settings.view')) { %><a class="<%= currentPath.startsWith('/settings') ? 'active' : '' %>" href="/settings"><i class="bi bi-sliders"></i><span>Business settings</span></a><% } %>
+    <% if (can('audit.view')) { %><a class="<%= currentPath.startsWith('/audit') || currentPath.startsWith('/operations/audit') ? 'active' : '' %>" href="/audit"><i class="bi bi-clock-history"></i><span>Audit log</span></a><% } %>
+  <% } %>
+</nav>

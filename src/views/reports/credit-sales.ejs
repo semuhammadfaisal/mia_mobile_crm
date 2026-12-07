@@ -1,0 +1,7 @@
+<%- include('../partials/page-header', { heading: 'Credit sales report', description: 'Credit sales in the selected period. Credit sales are not equivalent to cash received.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="row g-3 mb-3"><div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Total</div><div class="fs-5"><%= formatMoney(totals.total) %></div></div></div></div><div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Outstanding</div><div class="fs-5"><%= formatMoney(totals.outstanding) %></div></div></div></div></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="text-end">Total</th><th class="text-end">Outstanding</th><th>Due date</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><a href="/sales/<%= r._id %>"><%= r.invoiceNumber %></a></td><td><%= formatDate(r.saleDate) %></td><td><%= r.customerSnapshot?.name || '' %></td><td class="text-end"><%= formatMoney(r.totalMinor) %></td><td class="text-end"><%= formatMoney(r.outstandingMinor) %></td><td><%= r.dueDate ? formatDate(r.dueDate) : 'No due date' %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="6" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

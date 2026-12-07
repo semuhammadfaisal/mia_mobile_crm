@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Sales staff performance', description: 'Sales performance by staff member for the selected period.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Staff</th><th class="text-end">Invoices</th><th class="text-end">Revenue</th><th class="text-end">Paid</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.staff %></td><td class="text-end"><%= r.invoices %></td><td class="text-end"><%= formatMoney(r.revenue) %></td><td class="text-end"><%= formatMoney(r.paid) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="4" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

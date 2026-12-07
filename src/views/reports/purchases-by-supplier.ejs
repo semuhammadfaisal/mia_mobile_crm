@@ -1,0 +1,6 @@
+<%- include('../partials/page-header', { heading: 'Supplier-wise purchases', description: 'Confirmed purchases aggregated by supplier.' }) %>
+<%- include('../partials/report-date-filter', { range, query }) %>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Supplier</th><th class="text-end">Purchases</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Outstanding</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.supplier %></td><td class="text-end"><%= r.count %></td><td class="text-end"><%= formatMoney(r.total) %></td><td class="text-end"><%= formatMoney(r.paid) %></td><td class="text-end"><%= formatMoney(r.outstanding) %></td></tr><% }) %>
+<% if (!rows.length) { %><tr><td colspan="5" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

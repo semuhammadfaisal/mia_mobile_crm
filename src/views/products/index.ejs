@@ -1,0 +1,42 @@
+<% const actions=can('inventory.create')?'<a class="btn btn-primary" href="/products/new"><i class="bi bi-plus-lg me-1"></i>Add product</a>':''; const pageUnits=items.reduce((sum,p)=>sum+p.stockQuantity,0); const pageSerialized=items.filter(p=>p.isSerialized).length; const pageAttention=items.filter(p=>p.stockQuantity<=p.lowStockThreshold).length; %>
+<%- include('../partials/page-header',{heading:'Product catalog',description:'Manage every phone, accessory, price, and inventory tracking rule from one place.',actions}) %>
+<%- include('../partials/inventory-tabs') %>
+
+<section class="inventory-stat-grid" aria-label="Catalog summary">
+  <article class="inventory-stat"><span class="inventory-stat-icon blue"><i class="bi bi-box-seam"></i></span><div><small>Total products</small><strong><%= pagination.total %></strong><em>Across your catalog</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon green"><i class="bi bi-layers"></i></span><div><small>Units on this page</small><strong><%= pageUnits %></strong><em>Current recorded quantity</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon violet"><i class="bi bi-upc-scan"></i></span><div><small>Serialized products</small><strong><%= pageSerialized %></strong><em>On this page</em></div></article>
+  <article class="inventory-stat"><span class="inventory-stat-icon <%= pageAttention ? 'orange' : 'green' %>"><i class="bi bi-exclamation-triangle"></i></span><div><small>Need attention</small><strong><%= pageAttention %></strong><em>Low or out of stock</em></div></article>
+</section>
+
+<section class="inventory-card">
+  <div class="inventory-filter">
+    <div class="inventory-filter-heading"><span><i class="bi bi-funnel"></i></span><div><strong>Find a product</strong><small>Search and narrow your catalog</small></div></div>
+    <form class="inventory-filter-form">
+      <label class="inventory-search"><i class="bi bi-search"></i><input name="q" value="<%= query.q||'' %>" placeholder="Search product name or SKU"></label>
+      <select class="form-select" name="category" aria-label="Category"><option value="">All categories</option><% (options.category||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= query.category===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select>
+      <select class="form-select" name="stock" aria-label="Stock status"><option value="">All stock levels</option><option value="available" <%= query.stock==='available'?'selected':'' %>>Available</option><option value="out" <%= query.stock==='out'?'selected':'' %>>Out of stock</option></select>
+      <button class="btn inventory-filter-button"><i class="bi bi-sliders"></i> Apply</button>
+      <% if(query.q||query.category||query.stock){ %><a class="inventory-clear-filter" href="/products" aria-label="Clear filters"><i class="bi bi-x-lg"></i></a><% } %>
+    </form>
+  </div>
+  <div class="inventory-table-wrap">
+    <table class="inventory-table">
+      <thead><tr><th>Product</th><th>Category</th><th>Tracking</th><th>Stock health</th><% if(canViewCost){ %><th>Average cost</th><% } %><th>Selling price</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody><% items.forEach(p=>{ const stockTone=p.stockQuantity===0?'danger':p.stockQuantity<=p.lowStockThreshold?'warning':'success'; %>
+        <tr>
+          <td><a class="inventory-product-cell" href="/products/<%= p.id %>"><span class="inventory-product-icon <%= p.productType==='accessory'?'orange':p.productType==='used_phone'?'violet':'blue' %>"><i class="bi <%= p.productType==='accessory'?'bi-headphones':'bi-phone' %>"></i></span><span><strong><%= p.name %></strong><small><%= p.sku %></small></span></a></td>
+          <td><span class="inventory-category"><%= p.category?.name||'Uncategorized' %></span><small class="inventory-cell-sub"><%= p.productType.replaceAll('_',' ') %></small></td>
+          <td><span class="inventory-tracking-badge <%= p.isSerialized?'serialized':'' %>"><i class="bi <%= p.isSerialized?'bi-upc-scan':'bi-123' %>"></i><%= p.isSerialized?'IMEI / serial':'Quantity' %></span></td>
+          <td><div class="inventory-stock-cell"><span class="inventory-stock-count <%= stockTone %>"><%= p.stockQuantity %> <small><%= p.unit?.code||'' %></small></span><span class="inventory-stock-bar"><i style="width:<%= Math.min(100,Math.max(6,p.stockQuantity/(Math.max(p.lowStockThreshold,1)*2)*100)) %>%" class="<%= stockTone %>"></i></span><small><%= p.stockQuantity===0?'Out of stock':p.stockQuantity<=p.lowStockThreshold?'Below threshold':'Healthy stock' %></small></div></td>
+          <% if(canViewCost){ %><td class="inventory-money"><%= formatMoney(p.averageCostMinor) %></td><% } %>
+          <td class="inventory-money strong"><%= formatMoney(p.sellingPriceMinor) %></td>
+          <td><span class="inventory-status <%= p.isActive?'active':'inactive' %>"><i></i><%= p.isActive?'Active':'Inactive' %></span></td>
+          <td class="text-end"><div class="inventory-row-actions"><a class="inventory-icon-button" href="/products/<%= p.id %>" title="View product"><i class="bi bi-eye"></i></a><% if(can('inventory.edit')){ %><a class="inventory-icon-button" href="/products/<%= p.id %>/edit" title="Edit product"><i class="bi bi-pencil"></i></a><% } %></div></td>
+        </tr>
+      <% }) %></tbody>
+    </table>
+  </div>
+  <% if(!items.length){ %><div class="inventory-empty"><span><i class="bi bi-box-seam"></i></span><h3>No products match your filters</h3><p>Try a broader search or add the first product to your catalog.</p><% if(can('inventory.create')){ %><a class="btn btn-primary" href="/products/new"><i class="bi bi-plus-lg me-1"></i>Add product</a><% } %></div><% } %>
+  <footer class="inventory-pagination"><span>Showing page <strong><%= pagination.page %></strong> · <%= pagination.total %> products</span><div><a class="inventory-page-button <%= !pagination.hasPrev?'disabled':'' %>" href="?q=<%= encodeURIComponent(query.q||'') %>&category=<%= query.category||'' %>&stock=<%= query.stock||'' %>&page=<%= pagination.page-1 %>"><i class="bi bi-chevron-left"></i> Previous</a><a class="inventory-page-button <%= !pagination.hasNext?'disabled':'' %>" href="?q=<%= encodeURIComponent(query.q||'') %>&category=<%= query.category||'' %>&stock=<%= query.stock||'' %>&page=<%= pagination.page+1 %>">Next <i class="bi bi-chevron-right"></i></a></div></footer>
+</section>

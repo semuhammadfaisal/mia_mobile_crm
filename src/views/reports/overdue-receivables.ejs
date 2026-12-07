@@ -1,0 +1,7 @@
+<%- include('../partials/page-header', { heading: 'Overdue receivables', description: 'Invoices past due date with outstanding balances.' }) %>
+<form class="card shadow-sm mb-3 d-print-none" method="get"><div class="card-body row g-2 align-items-end"><div class="col-md-auto ms-auto"><% if (can('reports.export')) { %><a class="btn btn-outline-success" href="/reports/receivables/overdue?export=csv">CSV</a><% } %> <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button></div></div></form>
+<div class="mb-3"><strong>Total overdue:</strong> <%= formatMoney(totals.total) %></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>Invoice</th><th>Customer</th><th>Due date</th><th class="text-end">Outstanding</th></tr></thead><tbody>
+<% items.forEach(r => { %><tr><td><a href="/sales/<%= r._id %>"><%= r.invoiceNumber %></a></td><td><%= r.customer?.name || r.customerSnapshot?.name || '' %></td><td><%= formatDate(r.dueDate) %></td><td class="text-end"><%= formatMoney(r.outstandingMinor) %></td></tr><% }) %>
+<% if (!items.length) { %><tr><td colspan="4" class="text-muted">No records.</td></tr><% } %>
+</tbody></table></div></div>

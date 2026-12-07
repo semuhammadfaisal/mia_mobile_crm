@@ -1,0 +1,14 @@
+<header class="topbar">
+  <button class="topbar-nav-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true"><i class="bi bi-layout-sidebar-inset"></i></button>
+  <form class="topbar-search d-none d-md-flex me-auto" action="/search" method="get" role="search">
+    <i class="bi bi-search" aria-hidden="true"></i><input id="globalSearchInput" name="q" type="search" placeholder="Search products, customers, IMEI or invoices" value="<%= typeof q !== 'undefined' ? q : '' %>" autocomplete="off" aria-label="Search the workspace"><span class="search-shortcut" aria-hidden="true">Ctrl K</span>
+  </form>
+  <a class="topbar-mobile-search d-md-none" href="/search" aria-label="Search"><i class="bi bi-search"></i></a>
+  <a class="topbar-guide" href="/user-guide" aria-label="Open User Guide Manual" title="User Guide Manual"><i class="bi bi-journal-text"></i><span class="d-none d-xl-inline">User Guide Manual</span></a>
+  <% if (can('sales.create')) { %><a class="topbar-create d-none d-sm-inline-flex" href="/sales/new"><i class="bi bi-plus-lg"></i><span>New sale</span></a><% } %>
+  <span class="topbar-divider d-none d-sm-block"></span>
+  <div class="dropdown">
+    <button class="user-menu" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span><span class="user-menu-copy d-none d-sm-inline"><strong><%= currentUser.name %></strong><small><%= currentUser.role.name %></small></span><i class="bi bi-chevron-down user-menu-chevron d-none d-sm-inline" aria-hidden="true"></i></button>
+    <ul class="dropdown-menu dropdown-menu-end account-menu shadow-sm"><li class="account-menu-header"><span class="avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span><span><strong><%= currentUser.name %></strong><small><%= currentUser.email %></small></span></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="/users/security/two-factor"><i class="bi bi-shield-lock"></i>Security settings</a></li><li><hr class="dropdown-divider"></li><li><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i>Sign out</button></form></li></ul>
+  </div>
+</header>

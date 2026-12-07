@@ -1,0 +1,8 @@
+<%- include('../partials/page-header',{heading:'New warranty case',description:'Link a warranty case to the original sale and serialized unit where applicable.'}) %>
+<form method="post" action="/warranty" class="card panel-card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card-body form-section"><div class="row g-3">
+  <div class="col-md-4"><label class="form-label">Sale ID</label><input class="form-control" name="sale" value="<%= sale? sale.id : '' %>" required><% if(sale){ %><div class="form-text">Invoice <%= sale.invoiceNumber %></div><% } %></div>
+  <div class="col-md-4"><label class="form-label">Sale line ID</label><% if(sale){ %><select class="form-select" name="saleLine" required><option value="">Select line</option><% sale.lines.forEach(l=>{ %><option value="<%= l.id %>"><%= l.productName %> <%= [l.imei1,l.serialNumber].filter(Boolean).join(' ') %></option><% }) %></select><% } else { %><input class="form-control" name="saleLine" required><% } %></div>
+  <div class="col-md-4"><label class="form-label">Serialized unit ID (optional)</label><input class="form-control" name="serializedUnit" value=""></div>
+  <div class="col-md-4"><label class="form-label">Received date</label><input class="form-control" type="date" name="receivedDate" value="<%= new Date().toISOString().slice(0,10) %>"></div>
+  <div class="col-12"><label class="form-label">Issue description</label><textarea class="form-control" name="issueDescription" rows="4" required></textarea></div>
+</div></div><div class="card-footer text-end"><a class="btn btn-light" href="/warranty">Cancel</a> <button class="btn btn-primary">Create case</button></div></form>

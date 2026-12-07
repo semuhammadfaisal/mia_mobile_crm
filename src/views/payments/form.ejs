@@ -1,0 +1,12 @@
+<%- include('../partials/page-header',{heading:'Record customer payment',description:'Allocate payments to outstanding invoices. Unallocated amounts reduce customer receivable.'}) %>
+<form method="post" action="/payments" class="card panel-card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card-body form-section"><div class="row g-3">
+  <div class="col-md-5"><label class="form-label">Customer</label><select class="form-select" name="customer" id="paymentCustomer" required id="paymentCustomerSelect"><option value="">Select customer</option><% customers.forEach(c=>{ %><option value="<%= c.id %>" <%= String(values.customer||'')===c.id?'selected':'' %>><%= c.name %> (<%= formatMoney(c.receivableBalanceMinor) %> due)</option><% }) %></select></div>
+  <div class="col-md-3"><label class="form-label">Amount</label><input class="form-control" type="number" min="0.01" step="0.01" name="amount" value="<%= values.amount ? (values.amount/100).toFixed(2) : '' %>" required></div>
+  <div class="col-md-2"><label class="form-label">Method</label><input class="form-control" name="paymentMethod" value="<%= values.paymentMethod||'Cash' %>" required></div>
+  <div class="col-md-2"><label class="form-label">Date</label><input class="form-control" type="date" name="paymentDate" value="<%= values.paymentDate || new Date().toISOString().slice(0,10) %>"></div>
+  <div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="2"><%= values.notes||'' %></textarea></div>
+</div>
+<% if (invoices.length) { %><hr><h3 class="h6">Allocate to outstanding invoices</h3><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Invoice</th><th>Due date</th><th class="text-end">Outstanding</th><th style="width:180px">Allocate</th></tr></thead><tbody>
+<% invoices.forEach(inv => { %><tr><td><%= inv.invoiceNumber %><input type="hidden" name="allocSale" value="<%= inv.id %>"></td><td><%= inv.dueDate ? formatDate(inv.dueDate) : '—' %></td><td class="text-end"><%= formatMoney(inv.outstandingMinor) %></td><td><input class="form-control form-control-sm" type="number" min="0" step="0.01" name="allocAmount" value="0.00"></td></tr><% }) %>
+</tbody></table></div><% } else if (values.customer) { %><div class="text-muted mt-3">No outstanding invoices for this customer.</div><% } %>
+</div><div class="card-footer text-end"><a class="btn btn-light" href="/payments">Cancel</a> <button class="btn btn-primary">Record payment</button></div></form>

@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const c = require('../controllers/paymentController');
+const v = require('../validators/phase3Validators');
+const validate = require('../middleware/validation');
+const authorize = require('../middleware/authorize');
+const ah = require('../utils/asyncHandler');
+const { body } = require('express-validator');
+router.get('/', authorize('customers.view'), ah(c.index));
+router.get('/new', authorize('customers.edit'), ah(c.showCreate));
+router.post('/', authorize('customers.edit'), v.payment, validate({ redirect: () => '/payments/new' }), ah(c.create));
+router.post('/:id/reverse', authorize('payments.reverse'), body('reason').trim().isLength({ min: 3, max: 500 }), validate({ redirect: (req) => `/payments/${req.params.id}` }), ah(c.reverse));
+router.get('/:id', authorize('customers.view'), ah(c.show));
+module.exports = router;

@@ -1,0 +1,57 @@
+<div class="dashboard-page" id="dashboardRoot" data-range="<%= range.preset %>" data-from="<%= range.startISO %>" data-to="<%= range.endISO %>" data-can-cost="<%= canCost ? 'true' : 'false' %>">
+  <header class="dashboard-hero">
+    <div><div class="dashboard-kicker"><span></span> Business overview</div><h1>Good <%= new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening' %>, <%= currentUser.name.split(' ')[0] %></h1><p>Here’s what’s happening across your shop for <strong><%= range.label %></strong>.</p></div>
+    <div class="dashboard-actions"><% if(can('sales.create')){ %><a class="btn dashboard-btn-secondary" href="/sales/pos"><i class="bi bi-plus-lg"></i> New sale</a><% } %><% if(can('reports.view')){ %><a class="btn dashboard-btn-primary" href="/reports"><i class="bi bi-bar-chart-line"></i> View reports</a><% } %></div>
+  </header>
+
+  <form class="dashboard-filter" method="get" action="/dashboard">
+    <div class="dashboard-filter-title"><span><i class="bi bi-calendar3"></i></span><div><strong>Reporting period</strong><small>Times shown in Asia/Karachi</small></div></div>
+    <div class="dashboard-filter-fields"><div><label for="dashboardRange">Range</label><select class="form-select" id="dashboardRange" name="range"><% [['today','Today'],['yesterday','Yesterday'],['this_week','This week'],['this_month','This month'],['last_month','Last month'],['this_year','This year'],['custom','Custom']].forEach(([v,l])=>{ %><option value="<%= v %>" <%= range.preset===v?'selected':'' %>><%= l %></option><% }) %></select></div><div class="dashboard-custom-date"><label for="dashboardFrom">From</label><input class="form-control" id="dashboardFrom" type="date" name="from" value="<%= range.startISO %>"></div><div class="dashboard-custom-date"><label for="dashboardTo">To</label><input class="form-control" id="dashboardTo" type="date" name="to" value="<%= range.endISO %>"></div><button class="btn dashboard-filter-apply"><i class="bi bi-arrow-repeat"></i><span>Update</span></button></div>
+  </form>
+
+  <% const primaryKpis=[
+    {label:'Period sales',value:kpis.periodSales,icon:'graph-up-arrow',tone:'blue',detail:'Confirmed sales in selected period'},
+    {label:'Collections',value:kpis.collections,icon:'cash-coin',tone:'green',detail:'Customer payments received'},
+    {label:'Outstanding dues',value:kpis.customerDues,icon:'wallet2',tone:'orange',detail:'Total customer receivables'},
+    canCost?{label:'Operating profit',value:kpis.operatingProfit,icon:'activity',tone:kpis.operatingProfit<0?'red':'violet',detail:'Operational estimate after expenses'}:{label:'Total expenses',value:kpis.expenses,icon:'receipt',tone:'red',detail:'Recorded operating expenses'}
+  ]; %>
+  <section class="dashboard-kpis" aria-label="Key performance indicators"><% primaryKpis.forEach(card=>{ %><article class="dashboard-kpi dashboard-kpi-<%= card.tone %>"><div class="dashboard-kpi-top"><span class="dashboard-kpi-icon"><i class="bi bi-<%= card.icon %>"></i></span><span class="dashboard-kpi-period"><%= range.preset.replaceAll('_',' ') %></span></div><p><%= card.label %></p><strong><%= formatMoney(card.value) %></strong><small><%= card.detail %></small></article><% }) %></section>
+
+  <section class="dashboard-alerts">
+    <div class="dashboard-section-heading"><div><span class="dashboard-section-icon"><i class="bi bi-lightning-charge"></i></span><div><h2>Needs your attention</h2><p>Operational items worth checking now</p></div></div><a href="/reports">Open reports <i class="bi bi-arrow-right"></i></a></div>
+    <div class="dashboard-alert-grid">
+      <a href="/inventory/stock?view=low" class="dashboard-alert-item warning"><span><i class="bi bi-box-seam"></i></span><div><strong><%= kpis.lowStock %></strong><small>Low-stock products</small></div><i class="bi bi-chevron-right"></i></a>
+      <a href="/inventory/stock?view=out" class="dashboard-alert-item danger"><span><i class="bi bi-box"></i></span><div><strong><%= kpis.outOfStock %></strong><small>Out-of-stock products</small></div><i class="bi bi-chevron-right"></i></a>
+      <a href="/warranty" class="dashboard-alert-item violet"><span><i class="bi bi-shield-exclamation"></i></span><div><strong><%= openWarranty %></strong><small>Open warranty cases</small></div><i class="bi bi-chevron-right"></i></a>
+      <a href="/reports/sales/by-product" class="dashboard-alert-item info"><span><i class="bi bi-phone"></i></span><div><strong><%= kpis.unitsSold %></strong><small>Units sold this period</small></div><i class="bi bi-chevron-right"></i></a>
+    </div>
+  </section>
+
+  <section class="dashboard-main-grid">
+    <article class="dashboard-card dashboard-chart-primary"><div class="dashboard-card-head"><div><h2>Sales performance</h2><p>Revenue<%= canCost?' and estimated gross profit':'' %> over time</p></div><span class="dashboard-card-badge"><i class="bi bi-calendar-event"></i> <%= range.label %></span></div><div class="dashboard-chart-wrap dashboard-chart-lg"><canvas id="chartSales"></canvas></div></article>
+    <article class="dashboard-card dashboard-payment-card"><div class="dashboard-card-head"><div><h2>Payment mix</h2><p>Collections by payment method</p></div><span class="dashboard-head-icon green"><i class="bi bi-credit-card"></i></span></div><div class="dashboard-chart-wrap dashboard-chart-donut"><canvas id="chartPayMethods"></canvas><div class="dashboard-donut-center"><small>Collections</small><strong><%= formatMoney(kpis.collections) %></strong></div></div></article>
+  </section>
+
+  <section class="dashboard-finance-strip">
+    <% const financeCards=[['Today’s sales',kpis.todaySales,'calendar-check'],['Recorded purchases',kpis.totalPurchases,'cart-check'],['Total expenses',kpis.expenses,'receipt-cutoff']];if(canCost){financeCards.push(['Gross profit estimate',kpis.grossProfit,'pie-chart'],['Inventory valuation',kpis.inventoryValuation,'boxes'],['Supplier payables',kpis.supplierPayables,'truck']);} %>
+    <% financeCards.forEach(([label,value,icon])=>{ %><div class="dashboard-mini-stat"><span><i class="bi bi-<%= icon %>"></i></span><div><small><%= label %></small><strong><%= formatMoney(value) %></strong></div></div><% }) %>
+  </section>
+
+  <div class="dashboard-section-heading dashboard-analysis-heading"><div><span class="dashboard-section-icon blue"><i class="bi bi-bar-chart"></i></span><div><h2>Performance analysis</h2><p>Explore the drivers behind your results</p></div></div></div>
+  <section class="dashboard-analysis-grid">
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Sales vs collections</h2><p>Revenue booked compared with cash received</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartSvc"></canvas></div></article>
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Sales by category</h2><p>Categories generating the most revenue</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartCategory"></canvas></div></article>
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Top products</h2><p>Best-performing products by revenue</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartTop"></canvas></div></article>
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Receivables aging</h2><p>Outstanding customer dues by age</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartAging"></canvas></div></article>
+    <% if(canCost){ %><article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Gross profit trend</h2><p>Estimated gross profit over the period</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartGross"></canvas></div></article><% } %>
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Expense trend</h2><p>Recorded operating expenses over time</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartExpenses"></canvas></div></article>
+    <article class="dashboard-card"><div class="dashboard-card-head"><div><h2>Stock distribution</h2><p><%= canCost?'Inventory valuation':'Available quantity' %> by category</p></div></div><div class="dashboard-chart-wrap"><canvas id="chartStock"></canvas></div></article>
+  </section>
+
+  <section class="dashboard-activity-grid">
+    <article class="dashboard-card dashboard-table-card"><div class="dashboard-card-head"><div><h2>Recent sales</h2><p>Latest invoices and payment status</p></div><a href="/sales">View all <i class="bi bi-arrow-right"></i></a></div><div class="table-responsive"><table class="table dashboard-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Payment</th><th class="text-end">Total</th></tr></thead><tbody><% recentSales.forEach(s=>{const tone=s.paymentStatus==='paid'?'success':s.paymentStatus==='partial'?'warning':'danger';%><tr><td><a class="dashboard-record-link" href="/sales/<%= s._id %>"><%= s.invoiceNumber %></a><small><%= formatDate(s.saleDate) %></small></td><td><%= s.customerSnapshot?.name||'Walk-in Customer' %></td><td><span class="dashboard-status <%= tone %>"><i></i><%= s.paymentStatus %></span></td><td class="text-end fw-semibold"><%= formatMoney(s.totalMinor) %></td></tr><% }) %><% if(!recentSales.length){ %><tr><td colspan="4"><div class="dashboard-empty"><i class="bi bi-receipt"></i><strong>No sales yet</strong><span>New transactions will appear here.</span></div></td></tr><% } %></tbody></table></div></article>
+    <article class="dashboard-card dashboard-table-card"><div class="dashboard-card-head"><div><h2>Recent collections</h2><p>Latest customer payments received</p></div><a href="/payments">View all <i class="bi bi-arrow-right"></i></a></div><div class="table-responsive"><table class="table dashboard-table"><thead><tr><th>Receipt</th><th>Customer</th><th>Method</th><th class="text-end">Amount</th></tr></thead><tbody><% recentPayments.forEach(p=>{ %><tr><td><span class="dashboard-record-link"><%= p.receiptNumber %></span><small><%= formatDate(p.paymentDate) %></small></td><td><%= p.customer?.name||'—' %></td><td><span class="dashboard-method"><i class="bi bi-wallet2"></i><%= p.paymentMethod %></span></td><td class="text-end fw-semibold text-success"><%= formatMoney(p.amountMinor) %></td></tr><% }) %><% if(!recentPayments.length){ %><tr><td colspan="4"><div class="dashboard-empty"><i class="bi bi-cash-coin"></i><strong>No collections yet</strong><span>Customer payments will appear here.</span></div></td></tr><% } %></tbody></table></div></article>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/js/dashboard.js"></script>

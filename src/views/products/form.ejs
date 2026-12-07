@@ -1,0 +1,46 @@
+<%- include('../partials/page-header',{heading:product?'Edit product':'Add a new product',description:product?'Update catalog identity, prices, and stock behavior.':'Create the catalog record first; stock can be received or adjusted afterward.'}) %>
+<%- include('../partials/inventory-tabs') %>
+<form method="post" action="<%= product?'/products/'+product.id+'?_method=PUT':'/products' %>" class="inventory-form-page">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="inventory-form-main">
+    <section class="inventory-form-section">
+      <header><span class="blue"><i class="bi bi-box-seam"></i></span><div><h2>Product identity</h2><p>The name and SKU staff will use across sales and inventory.</p></div></header>
+      <div class="inventory-form-grid">
+        <div class="inventory-field span-2"><label>Product name <b>Required</b></label><input class="form-control" name="name" value="<%= values.name||'' %>" placeholder="e.g. Apple iPhone 15 Pro" required></div>
+        <div class="inventory-field"><label>SKU <b>Required</b></label><input class="form-control text-uppercase" name="sku" value="<%= values.sku||'' %>" placeholder="IPH15P-256-BLK" required></div>
+        <div class="inventory-field"><label>Product type</label><select class="form-select" name="productType" required><% [['new_phone','New phone'],['used_phone','Used phone'],['accessory','Accessory']].forEach(([v,l])=>{ %><option value="<%= v %>" <%= values.productType===v?'selected':'' %>><%= l %></option><% }) %></select></div>
+        <div class="inventory-field"><label>Category <b>Required</b></label><select class="form-select" name="category" required><option value="">Select category</option><% (options.category||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= String(values.category?._id||values.category||'')===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select></div>
+        <div class="inventory-field"><label>Brand</label><select class="form-select" name="brand"><option value="">Select brand</option><% (options.brand||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= String(values.brand?._id||values.brand||'')===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select></div>
+        <div class="inventory-field"><label>Model</label><select class="form-select" name="model"><option value="">Select model</option><% (options.model||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= String(values.model?._id||values.model||'')===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select></div>
+      </div>
+    </section>
+    <section class="inventory-form-section">
+      <header><span class="violet"><i class="bi bi-sliders"></i></span><div><h2>Variant and attributes</h2><p>Describe the exact version customers will purchase.</p></div></header>
+      <div class="inventory-form-grid"><% const attributes=[['variant','Variant'],['condition','Condition'],['storage','Storage'],['color','Color']]; attributes.forEach(([field,label])=>{ %><div class="inventory-field"><label><%= label %></label><select class="form-select" name="<%= field %>"><option value="">Select <%= label.toLowerCase() %></option><% (options[field]||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= String(values[field]?._id||values[field]||'')===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select></div><% }) %>
+        <div class="inventory-field span-2"><label>Description</label><textarea class="form-control" name="description" rows="3" placeholder="Useful specifications, included items, or staff notes"><%= values.description||'' %></textarea></div>
+      </div>
+    </section>
+    <section class="inventory-form-section">
+      <header><span class="green"><i class="bi bi-cash-stack"></i></span><div><h2>Pricing and stock rules</h2><p>Set the baseline margin, unit, and replenishment warning.</p></div></header>
+      <div class="inventory-form-grid">
+        <div class="inventory-field"><label>Reference purchase cost</label><div class="inventory-money-input"><span>PKR</span><input class="form-control" name="purchaseCost" type="number" min="0" step="0.01" value="<%= ((values.purchaseCostMinor||0)/100).toFixed(2) %>" required></div></div>
+        <div class="inventory-field"><label>Selling price</label><div class="inventory-money-input"><span>PKR</span><input class="form-control" name="sellingPrice" type="number" min="0" step="0.01" value="<%= ((values.sellingPriceMinor||0)/100).toFixed(2) %>" required></div></div>
+        <div class="inventory-field"><label>Unit <b>Required</b></label><select class="form-select" name="unit" required><option value="">Select unit</option><% (options.unit||[]).forEach(x=>{ %><option value="<%= x._id %>" <%= String(values.unit?._id||values.unit||'')===String(x._id)?'selected':'' %>><%= x.name %></option><% }) %></select></div>
+        <div class="inventory-field"><label>Low-stock threshold</label><input class="form-control" name="lowStockThreshold" type="number" min="0" value="<%= values.lowStockThreshold??5 %>"><small>Alert when quantity reaches this level.</small></div>
+      </div>
+    </section>
+  </div>
+  <aside class="inventory-form-aside">
+    <section class="inventory-side-card">
+      <header><i class="bi bi-upc-scan"></i><div><h3>Inventory tracking</h3><p>Choose how stock is identified.</p></div></header>
+      <input type="hidden" name="isSerialized" value="false"><label class="inventory-toggle-card" for="serialized"><span><strong>IMEI / serial tracking</strong><small>Track every physical unit individually</small></span><input class="form-check-input" type="checkbox" name="isSerialized" id="serialized" value="true" <%= values.isSerialized?'checked':'' %>></label>
+      <div class="inventory-side-note"><i class="bi bi-info-circle"></i><p>Use serial tracking for phones or unique devices. Accessories are usually quantity tracked.</p></div>
+    </section>
+    <section class="inventory-side-card">
+      <header><i class="bi bi-toggles"></i><div><h3>Availability</h3><p>Control whether staff can use this product.</p></div></header>
+      <input type="hidden" name="isActive" value="false"><label class="inventory-toggle-card" for="active"><span><strong>Active product</strong><small>Visible in sales and purchasing</small></span><input class="form-check-input" type="checkbox" name="isActive" id="active" value="true" <%= values.isActive!==false?'checked':'' %>></label>
+    </section>
+    <section class="inventory-checklist"><h3>Before you save</h3><p><i class="bi bi-check2"></i> Use a unique, readable SKU</p><p><i class="bi bi-check2"></i> Confirm the correct tracking method</p><p><i class="bi bi-check2"></i> Review selling price and threshold</p></section>
+  </aside>
+  <footer class="inventory-form-actions"><a class="btn btn-light" href="<%= product?'/products/'+product.id:'/products' %>">Cancel</a><button class="btn btn-primary"><i class="bi bi-check2 me-1"></i><%= product?'Save changes':'Create product' %></button></footer>
+</form>

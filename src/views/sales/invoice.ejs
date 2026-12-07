@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice <%= sale.invoiceNumber %></title>
+<style>
+  body{font-family:Arial,sans-serif;color:#111;margin:0;padding:24px;background:#f5f5f5} .sheet{max-width:900px;margin:0 auto;background:#fff;padding:32px;border:1px solid #ddd}
+  h1,h2,p{margin:0} .top{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #222;padding-bottom:16px;margin-bottom:16px}
+  .muted{color:#555;font-size:13px} table{width:100%;border-collapse:collapse;margin-top:16px} th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;font-size:13px;vertical-align:top}
+  th{text-transform:uppercase;font-size:11px;letter-spacing:.04em;color:#444} .right{text-align:right} .totals{width:320px;margin-left:auto;margin-top:16px} .totals td{border:none;padding:4px 0}
+  .footer{margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:12px;color:#555} .actions{max-width:900px;margin:0 auto 12px;display:flex;gap:8px}
+  @media print{body{background:#fff;padding:0}.sheet{border:none;max-width:none}.actions{display:none}}
+</style></head><body>
+<div class="actions"><button onclick="window.print()">Print</button> <a href="/sales/<%= sale.id %>">Back</a></div>
+<div class="sheet">
+  <div class="top">
+    <div>
+      <h1><%= settings.shopName %></h1>
+      <div class="muted"><%= settings.address %></div>
+      <div class="muted"><%= settings.phone %> <%= settings.email ? '· '+settings.email : '' %></div>
+    </div>
+    <div style="text-align:right">
+      <h2>Invoice</h2>
+      <div><strong><%= sale.invoiceNumber %></strong></div>
+      <div class="muted">Date: <%= new Date(sale.saleDate).toLocaleDateString('en-PK') %></div>
+      <div class="muted">Status: <%= sale.status %> / <%= sale.paymentStatus %></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:24px">
+    <div><div class="muted">Bill to</div><strong><%= sale.customerSnapshot?.name || 'Walk-in Customer' %></strong><div class="muted"><%= sale.customerSnapshot?.phone || '' %></div><div class="muted"><%= sale.customerSnapshot?.address || '' %></div></div>
+    <div style="text-align:right"><div class="muted">Payment method</div><strong><%= sale.paymentMethod || '—' %></strong><% if(sale.dueDate){ %><div class="muted">Due: <%= new Date(sale.dueDate).toLocaleDateString('en-PK') %></div><% } %></div>
+  </div>
+  <table><thead><tr><th>Product</th><th>IMEI/Serial</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Discount</th><th class="right">Tax</th><th class="right">Total</th></tr></thead><tbody>
+    <% sale.lines.forEach(l => { %><tr><td><strong><%= l.productName %></strong><div class="muted"><%= l.sku %></div></td><td><%= [l.imei1,l.imei2,l.serialNumber].filter(Boolean).join(' / ') || '—' %></td><td class="right"><%= l.quantity %></td><td class="right">PKR <%= (l.unitPriceMinor/100).toFixed(2) %></td><td class="right">PKR <%= (l.discountMinor/100).toFixed(2) %></td><td class="right">PKR <%= (l.taxMinor/100).toFixed(2) %></td><td class="right">PKR <%= (l.lineTotalMinor/100).toFixed(2) %></td></tr><% }) %>
+  </tbody></table>
+  <table class="totals"><tr><td>Subtotal</td><td class="right">PKR <%= (sale.subtotalMinor/100).toFixed(2) %></td></tr><tr><td>Discount</td><td class="right">PKR <%= ((sale.discountMinor + sale.lines.reduce((s,l)=>s+l.discountMinor,0))/100).toFixed(2) %></td></tr><tr><td>Tax</td><td class="right">PKR <%= (sale.taxMinor/100).toFixed(2) %></td></tr><tr><td><strong>Grand total</strong></td><td class="right"><strong>PKR <%= (sale.totalMinor/100).toFixed(2) %></strong></td></tr><tr><td>Paid</td><td class="right">PKR <%= (sale.paidMinor/100).toFixed(2) %></td></tr><tr><td>Outstanding</td><td class="right">PKR <%= (sale.outstandingMinor/100).toFixed(2) %></td></tr></table>
+  <% if (sale.notes) { %><div style="margin-top:16px"><div class="muted">Notes</div><div><%= sale.notes %></div></div><% } %>
+  <div class="footer"><%= settings.invoice?.footer || 'Thank you for your business.' %></div>
+</div></body></html>
