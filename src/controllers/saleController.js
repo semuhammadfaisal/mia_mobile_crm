@@ -15,17 +15,19 @@ function mapSale(req) {
   const lines = products.map((product, i) => ({
     product,
     quantity: Number(quantities[i] || 1),
-    unitPriceMinor: toMinorUnits(prices[i] || 0),
-    discountMinor: toMinorUnits(discounts[i] || 0),
+    originalUnitPriceMinor: toMinorUnits(prices[i] || 0),
+    originalDiscountMinor: toMinorUnits(discounts[i] || 0),
     serializedUnit: serializedUnits[i] || undefined
   }));
   return {
+    currency: req.validated.currency,
+    myrToPkrRate: req.validated.myrToPkrRate,
     customer: req.validated.customer || undefined,
     isWalkIn: req.body.isWalkIn === 'true' || req.body.isWalkIn === true,
     saleDate: req.validated.saleDate,
     dueDate: req.validated.dueDate,
-    discountMinor: req.validated.discount,
-    paidMinor: req.validated.paid,
+    originalDiscountMinor: req.validated.discount,
+    originalPaidMinor: req.validated.paid,
     paymentMethod: req.validated.paymentMethod,
     notes: req.validated.notes,
     lines
@@ -42,7 +44,7 @@ async function pos(req, res) {
     getSettings()
   ]);
   const canCost = req.user.role.permissions.includes('reports.cost_profit');
-  res.render('sales/pos', { title: 'Point of Sale', breadcrumbs: [{ label: 'Sales', url: '/sales' }, { label: 'POS' }], products, customers, settings, canCost, sale: null, values: { saleDate: new Date().toISOString().slice(0,10), isWalkIn: true }, errors: [] });
+  res.render('sales/pos', { title: 'Point of Sale', breadcrumbs: [{ label: 'Sales', url: '/sales' }, { label: 'POS' }], products, customers, settings, canCost, sale: null, values: { saleDate: new Date().toISOString().slice(0,10), isWalkIn: true, currency: 'PKR' }, errors: [] });
 }
 async function create(req, res) {
   const sale = await service.createDraft(mapSale(req), req.user);

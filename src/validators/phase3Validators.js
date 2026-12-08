@@ -14,6 +14,8 @@ const customerCreate = [
 const customerUpdate = [param('id').isMongoId(), body('name').trim().isLength({ min: 2, max: 150 }), body('phone').optional().trim().isLength({ max: 30 }), body('address').optional().trim().isLength({ max: 500 }), body('notes').optional().trim().isLength({ max: 2000 }), bool('isActive')];
 
 const sale = [
+  body('currency').isIn(['PKR', 'MYR']),
+  body('myrToPkrRate').toFloat().isFloat({ min: 0.000001, max: 1000000 }),
   body('customer').optional({ checkFalsy: true }).isMongoId(),
   body('isWalkIn').customSanitizer((v) => v === 'true' || v === true).isBoolean(),
   body('saleDate').optional({ checkFalsy: true }).isISO8601().toDate(),

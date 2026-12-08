@@ -17,6 +17,12 @@ const settingsSchema = new mongoose.Schema({
     symbol: { type: String, default: 'Rs.', trim: true, maxlength: 10 },
     decimals: { type: Number, default: 2, min: 0, max: 4 }
   },
+  exchangeRate: {
+    myrToPkr: { type: Number, min: 0, default: 0 },
+    source: { type: String, default: '', maxlength: 80 },
+    updatedAt: Date,
+    nextUpdateAt: Date
+  },
   invoice: {
     prefix: { type: String, default: 'INV-', trim: true, maxlength: 12 },
     nextNumber: { type: Number, default: 1, min: 1 },

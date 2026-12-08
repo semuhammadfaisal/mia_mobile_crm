@@ -74,6 +74,19 @@ test('cash sale deducts stock, records COGS/revenue, and creates invoice', async
   expect(cogs.amountMinor).toBe(12000);
 });
 
+test('MYR sale keeps its rate snapshot and produces profit in PKR and MYR', async () => {
+  const product = await seedProduct({ stock: 1, selling: 18000, cost: 12000 });
+  const limitedSeller = actorWith(['sales.create']);
+  const sale = await saleService.createDraft({ currency: 'MYR', myrToPkrRate: 60, isWalkIn: true, saleDate: new Date(), originalDiscountMinor: 0, originalPaidMinor: 300, paymentMethod: 'Cash', lines: [{ product: product._id, quantity: 1, originalUnitPriceMinor: 300, originalDiscountMinor: 0 }] }, limitedSeller);
+  const confirmed = await saleService.confirm(sale._id, limitedSeller);
+  expect(confirmed.originalTotalMinor).toBe(300);
+  expect(confirmed.totalMinor).toBe(18000);
+  expect(confirmed.myrToPkrRate).toBe(60);
+  const profitPkr = confirmed.totalMinor - confirmed.costOfGoodsSoldMinor;
+  expect(profitPkr).toBe(6000);
+  expect(Math.round(profitPkr / confirmed.myrToPkrRate)).toBe(100);
+});
+
 test('partial-payment and credit sales update customer receivable correctly', async () => {
   const product = await seedProduct({ stock: 10, selling: 10000, cost: 7000 });
   const customer = await seedCustomer('Partial');

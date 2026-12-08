@@ -36,6 +36,7 @@ const reportRoutes = require('./routes/reportRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const operationsRoutes = require('./routes/operationsRoutes');
 const guideRoutes = require('./routes/guideRoutes');
+const exchangeRateRoutes = require('./routes/exchangeRateRoutes');
 const operationsController = require('./controllers/operationsController');
 
 function createApp(options = {}) {
@@ -63,6 +64,7 @@ function createApp(options = {}) {
   app.use((req, res, next) => {
     res.locals.currentPath = req.path; res.locals.requestId = req.id; res.locals.formatDate = formatDate;
     res.locals.formatMoney = (minor = 0) => new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format((minor || 0) / 100);
+    res.locals.formatCurrency = (minor = 0, currency = 'PKR') => new Intl.NumberFormat(currency === 'MYR' ? 'en-MY' : 'en-PK', { style: 'currency', currency, maximumFractionDigits: 2 }).format((minor || 0) / 100);
     res.locals.pageUrl = (page) => { const params = new URLSearchParams(req.query); params.set('page', page); return `?${params.toString()}`; };
     if (!res.locals.can) res.locals.can = () => false;
     next();
@@ -74,6 +76,7 @@ function createApp(options = {}) {
   app.get('/', (req, res) => res.redirect(req.user ? '/dashboard' : '/login'));
   app.use(authRoutes);
   app.use('/dashboard', requireAuth, dashboardRoutes);
+  app.use('/exchange-rates', requireAuth, exchangeRateRoutes);
   app.use('/user-guide', requireAuth, guideRoutes);
   app.use('/users', requireAuth, userRoutes);
   app.use('/roles', requireAuth, roleRoutes);

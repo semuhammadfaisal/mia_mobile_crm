@@ -22,6 +22,13 @@ function moneyInt(value, name) {
   return n;
 }
 
+function currencyContext(input = {}) {
+  const currency = input.currency === 'MYR' ? 'MYR' : 'PKR';
+  const myrToPkrRate = Number(input.myrToPkrRate || 1);
+  if (!Number.isFinite(myrToPkrRate) || myrToPkrRate <= 0) throw new AppError('Enter a valid MYR to PKR exchange rate', 422, 'INVALID_EXCHANGE_RATE');
+  return { currency, myrToPkrRate, toPkr: (minor) => currency === 'MYR' ? Math.round(Number(minor || 0) * myrToPkrRate) : Number(minor || 0) };
+}
+
 async function loadSettings(session) {
   return Settings.findOneAndUpdate({ singletonKey: 'business' }, { $setOnInsert: { singletonKey: 'business' } }, { upsert: true, new: true, setDefaultsOnInsert: true, session });
 }
@@ -37,7 +44,7 @@ function computeTotals(lines, invoiceDiscountMinor, taxRate, taxEnabled) {
   return { subtotalMinor, lineDiscountMinor, discountMinor: invoiceDiscountMinor, taxMinor, totalMinor, costOfGoodsSoldMinor };
 }
 
-async function prepareLines(rawLines, session) {
+async function prepareLines(rawLines, session, context = currencyContext()) {
   if (!Array.isArray(rawLines) || !rawLines.length) throw new AppError('Add at least one sale line', 422, 'SALE_LINES_REQUIRED');
   const lines = [];
   const seenSerialized = new Set();
@@ -45,8 +52,10 @@ async function prepareLines(rawLines, session) {
     const product = await Product.findById(raw.product).select('+averageCostMinor +purchaseCostMinor').session(session);
     if (!product || !product.isActive) throw new AppError('A selected product is unavailable', 422, 'INVALID_PRODUCT');
     const quantity = Number(raw.quantity);
-    const unitPriceMinor = moneyInt(raw.unitPriceMinor, 'Unit price');
-    const discountMinor = moneyInt(raw.discountMinor || 0, 'Line discount');
+    const originalUnitPriceMinor = moneyInt(raw.originalUnitPriceMinor ?? raw.unitPriceMinor, 'Unit price');
+    const originalDiscountMinor = moneyInt((raw.originalDiscountMinor ?? raw.discountMinor) || 0, 'Line discount');
+    const unitPriceMinor = context.toPkr(originalUnitPriceMinor);
+    const discountMinor = context.toPkr(originalDiscountMinor);
     if (!Number.isInteger(quantity) || quantity < 1) throw new AppError('Quantity is invalid', 422, 'INVALID_QUANTITY');
     if (discountMinor > quantity * unitPriceMinor) throw new AppError(`Discount exceeds line amount for ${product.name}`, 422, 'INVALID_DISCOUNT');
 
@@ -65,7 +74,7 @@ async function prepareLines(rawLines, session) {
       lines.push({
         product: product._id, productName: product.name, sku: product.sku, isSerialized: true,
         serializedUnit: unit._id, imei1: unit.imei1 || '', imei2: unit.imei2 || '', serialNumber: unit.serialNumber || '',
-        quantity, unitPriceMinor, discountMinor, taxMinor: 0, lineTotalMinor, unitCostMinor, lineCostMinor: unitCostMinor, returnedQuantity: 0, _defaultPriceMinor: product.sellingPriceMinor
+        quantity, unitPriceMinor, originalUnitPriceMinor, discountMinor, originalDiscountMinor, taxMinor: 0, lineTotalMinor, originalLineTotalMinor: (quantity * originalUnitPriceMinor) - originalDiscountMinor, unitCostMinor, lineCostMinor: unitCostMinor, returnedQuantity: 0, _defaultPriceMinor: product.sellingPriceMinor
       });
     } else {
       if (raw.serializedUnit) throw new AppError(`${product.name} is not serialized`, 422, 'UNEXPECTED_SERIALIZED_UNIT');
@@ -74,7 +83,7 @@ async function prepareLines(rawLines, session) {
       const lineTotalMinor = (quantity * unitPriceMinor) - discountMinor;
       lines.push({
         product: product._id, productName: product.name, sku: product.sku, isSerialized: false,
-        quantity, unitPriceMinor, discountMinor, taxMinor: 0, lineTotalMinor, unitCostMinor, lineCostMinor: unitCostMinor * quantity, returnedQuantity: 0, _defaultPriceMinor: product.sellingPriceMinor
+        quantity, unitPriceMinor, originalUnitPriceMinor, discountMinor, originalDiscountMinor, taxMinor: 0, lineTotalMinor, originalLineTotalMinor: (quantity * originalUnitPriceMinor) - originalDiscountMinor, unitCostMinor, lineCostMinor: unitCostMinor * quantity, returnedQuantity: 0, _defaultPriceMinor: product.sellingPriceMinor
       });
     }
   }
@@ -95,11 +104,11 @@ async function resolveCustomer(input, session) {
   return { customer, isWalkIn: false };
 }
 
-function assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor }) {
+function assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor, priceRoundingToleranceMinor = 0 }) {
   const perms = actor?.role?.permissions || actor?.permissions || [];
   const can = (p) => perms.includes(p);
   for (const line of lines) {
-    if (line._defaultPriceMinor !== undefined && line.unitPriceMinor !== line._defaultPriceMinor && !can('sales.price_override') && !can('sales.manage')) {
+    if (line._defaultPriceMinor !== undefined && Math.abs(line.unitPriceMinor - line._defaultPriceMinor) > priceRoundingToleranceMinor && !can('sales.price_override') && !can('sales.manage')) {
       throw new AppError(`Selling price override requires permission for ${line.productName}`, 403, 'PRICE_OVERRIDE_REQUIRED');
     }
   }
@@ -114,10 +123,13 @@ async function createDraft(input, actor) {
   return withTransaction(async (session) => {
     const settings = await loadSettings(session);
     const { customer, isWalkIn } = await resolveCustomer(input, session);
-    const lines = await prepareLines(input.lines, session);
-    const invoiceDiscountMinor = moneyInt(input.discountMinor || 0, 'Invoice discount');
+    const context = currencyContext(input);
+    const lines = await prepareLines(input.lines, session, context);
+    const originalInvoiceDiscountMinor = moneyInt((input.originalDiscountMinor ?? input.discountMinor) || 0, 'Invoice discount');
+    const invoiceDiscountMinor = context.toPkr(originalInvoiceDiscountMinor);
     const totals = computeTotals(lines, invoiceDiscountMinor, settings.tax.rate, settings.tax.enabled);
-    assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor: totals.subtotalMinor });
+    const originalTotals = computeTotals(lines.map(l => ({ ...l, unitPriceMinor: l.originalUnitPriceMinor, discountMinor: l.originalDiscountMinor, lineCostMinor: 0 })), originalInvoiceDiscountMinor, settings.tax.rate, settings.tax.enabled);
+    assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor: totals.subtotalMinor, priceRoundingToleranceMinor: context.currency === 'MYR' ? Math.ceil(context.myrToPkrRate / 2) + 1 : 0 });
     // distribute tax proportionally to lines for record keeping
     const base = Math.max(0, totals.subtotalMinor - totals.lineDiscountMinor - totals.discountMinor);
     let allocatedTax = 0;
@@ -126,10 +138,13 @@ async function createDraft(input, actor) {
       const share = idx === lines.length - 1 ? (totals.taxMinor - allocatedTax) : (base ? Math.round(totals.taxMinor * (lineBase / base)) : 0);
       line.taxMinor = Math.max(0, share);
       line.lineTotalMinor = lineBase + line.taxMinor;
+      const originalLineBase = (line.quantity * line.originalUnitPriceMinor) - line.originalDiscountMinor;
+      line.originalLineTotalMinor = originalLineBase + (base ? Math.round(originalTotals.taxMinor * (lineBase / base)) : 0);
       allocatedTax += line.taxMinor;
     });
 
-    const paidMinor = moneyInt(input.paidMinor || 0, 'Paid amount');
+    const originalPaidMinor = moneyInt((input.originalPaidMinor ?? input.paidMinor) || 0, 'Paid amount');
+    const paidMinor = context.toPkr(originalPaidMinor);
     if (paidMinor > totals.totalMinor) throw new AppError('Paid amount cannot exceed total', 422, 'INVALID_PAYMENT');
     if (!isWalkIn && totals.totalMinor > paidMinor && !input.dueDate) {
       // due date optional but recommended; allow
@@ -140,7 +155,11 @@ async function createDraft(input, actor) {
     const [sale] = await Sale.create([{ 
       invoiceNumber, customer: customer._id, isWalkIn, customerSnapshot: { name: customer.name, phone: customer.phone || '', address: customer.address || '' },
       saleDate: input.saleDate || new Date(), dueDate: input.dueDate || undefined,
+      currency: context.currency, myrToPkrRate: context.myrToPkrRate,
       lines, ...totals, paidMinor, outstandingMinor: totals.totalMinor - paidMinor,
+      originalSubtotalMinor: originalTotals.subtotalMinor, originalDiscountMinor: originalInvoiceDiscountMinor,
+      originalTaxMinor: originalTotals.taxMinor, originalTotalMinor: originalTotals.totalMinor,
+      originalPaidMinor, originalOutstandingMinor: originalTotals.totalMinor - originalPaidMinor,
       paymentStatus: paymentStatus(totals.totalMinor, paidMinor), paymentMethod: input.paymentMethod || '',
       status: 'draft', notes: input.notes || '', createdBy: actor._id
     }], { session, ordered: true });
@@ -153,24 +172,32 @@ async function createDraft(input, actor) {
     if (sale.status !== 'draft') throw new AppError('Only draft sales can be edited', 409, 'SALE_LOCKED');
     const settings = await loadSettings(session);
     const { customer, isWalkIn } = await resolveCustomer(input, session);
-    const lines = await prepareLines(input.lines, session);
-    const invoiceDiscountMinor = moneyInt(input.discountMinor || 0, 'Invoice discount');
+    const context = currencyContext(input);
+    const lines = await prepareLines(input.lines, session, context);
+    const originalInvoiceDiscountMinor = moneyInt((input.originalDiscountMinor ?? input.discountMinor) || 0, 'Invoice discount');
+    const invoiceDiscountMinor = context.toPkr(originalInvoiceDiscountMinor);
     const totals = computeTotals(lines, invoiceDiscountMinor, settings.tax.rate, settings.tax.enabled);
-    assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor: totals.subtotalMinor });
+    const originalTotals = computeTotals(lines.map(l => ({ ...l, unitPriceMinor: l.originalUnitPriceMinor, discountMinor: l.originalDiscountMinor, lineCostMinor: 0 })), originalInvoiceDiscountMinor, settings.tax.rate, settings.tax.enabled);
+    assertSalePermissions({ actor, settings, lines, invoiceDiscountMinor, subtotalMinor: totals.subtotalMinor, priceRoundingToleranceMinor: context.currency === 'MYR' ? Math.ceil(context.myrToPkrRate / 2) + 1 : 0 });
     const base = Math.max(0, totals.subtotalMinor - totals.lineDiscountMinor - totals.discountMinor);
     let allocatedTax = 0;
     lines.forEach((line, idx) => {
       const lineBase = (line.quantity * line.unitPriceMinor) - line.discountMinor;
       const share = idx === lines.length - 1 ? (totals.taxMinor - allocatedTax) : (base ? Math.round(totals.taxMinor * (lineBase / base)) : 0);
-      line.taxMinor = Math.max(0, share); line.lineTotalMinor = lineBase + line.taxMinor; allocatedTax += line.taxMinor;
+      line.taxMinor = Math.max(0, share); line.lineTotalMinor = lineBase + line.taxMinor; line.originalLineTotalMinor = ((line.quantity * line.originalUnitPriceMinor) - line.originalDiscountMinor) + (base ? Math.round(originalTotals.taxMinor * (lineBase / base)) : 0); allocatedTax += line.taxMinor;
     });
-    const paidMinor = moneyInt(input.paidMinor || 0, 'Paid amount');
+    const originalPaidMinor = moneyInt((input.originalPaidMinor ?? input.paidMinor) || 0, 'Paid amount');
+    const paidMinor = context.toPkr(originalPaidMinor);
     if (paidMinor > totals.totalMinor) throw new AppError('Paid amount cannot exceed total', 422, 'INVALID_PAYMENT');
     if (isWalkIn && paidMinor < totals.totalMinor) throw new AppError('Walk-in customers cannot have credit sales', 422, 'WALKIN_CREDIT_NOT_ALLOWED');
     Object.assign(sale, {
       customer: customer._id, isWalkIn, customerSnapshot: { name: customer.name, phone: customer.phone || '', address: customer.address || '' },
       saleDate: input.saleDate || sale.saleDate, dueDate: input.dueDate || undefined,
+      currency: context.currency, myrToPkrRate: context.myrToPkrRate,
       lines, ...totals, paidMinor, outstandingMinor: totals.totalMinor - paidMinor,
+      originalSubtotalMinor: originalTotals.subtotalMinor, originalDiscountMinor: originalInvoiceDiscountMinor,
+      originalTaxMinor: originalTotals.taxMinor, originalTotalMinor: originalTotals.totalMinor,
+      originalPaidMinor, originalOutstandingMinor: originalTotals.totalMinor - originalPaidMinor,
       paymentStatus: paymentStatus(totals.totalMinor, paidMinor), paymentMethod: input.paymentMethod || '', notes: input.notes || '', updatedBy: actor._id
     });
     await sale.save({ session });
@@ -347,4 +374,4 @@ async function get(id) {
   return sale;
 }
 
-module.exports = { createDraft, updateDraft, confirm, reverse, list, get, computeTotals, prepareLines };
+module.exports = { createDraft, updateDraft, confirm, reverse, list, get, computeTotals, prepareLines, currencyContext };

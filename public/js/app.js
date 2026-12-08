@@ -3,11 +3,11 @@
   const body = document.body;
   const toggleButton = document.getElementById('sidebarToggle');
   const isDesktop = () => window.matchMedia('(min-width: 992px)').matches;
-  const syncSidebarState = () => toggleButton?.setAttribute('aria-expanded', String(!body.classList.contains('sidebar-collapsed')));
+  const syncSidebarState = () => toggleButton?.setAttribute('aria-expanded', String(isDesktop() ? !body.classList.contains('sidebar-collapsed') : body.classList.contains('sidebar-open')));
   const open = () => body.classList.add('sidebar-open');
   const close = () => body.classList.remove('sidebar-open');
   const toggleSidebar = () => {
-    if (!isDesktop()) { body.classList.toggle('sidebar-open'); return; }
+    if (!isDesktop()) { body.classList.toggle('sidebar-open'); syncSidebarState(); return; }
     body.classList.toggle('sidebar-collapsed');
     try { localStorage.setItem('crm-sidebar-collapsed', String(body.classList.contains('sidebar-collapsed'))); } catch (_) { /* storage is optional */ }
     syncSidebarState();
@@ -15,14 +15,34 @@
   try { if (isDesktop() && localStorage.getItem('crm-sidebar-collapsed') === 'true') body.classList.add('sidebar-collapsed'); } catch (_) { /* storage is optional */ }
   syncSidebarState();
   toggleButton?.addEventListener('click', toggleSidebar);
-  document.getElementById('sidebarClose')?.addEventListener('click', close);
-  document.getElementById('sidebarBackdrop')?.addEventListener('click', close);
+  const closeMobileSidebar = () => { close(); syncSidebarState(); };
+  document.getElementById('sidebarClose')?.addEventListener('click', closeMobileSidebar);
+  document.getElementById('sidebarBackdrop')?.addEventListener('click', closeMobileSidebar);
+  document.querySelectorAll('.sidebar a').forEach((link) => link.addEventListener('click', () => { if (!isDesktop()) closeMobileSidebar(); }));
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { const search = document.getElementById('globalSearchInput'); if (search) { event.preventDefault(); search.focus(); search.select(); } }
     if (!event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'n' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) { const newSale = document.querySelector('.quick-sale-link'); if (newSale) { event.preventDefault(); window.location.assign(newSale.href); } }
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape') closeMobileSidebar();
   });
   window.addEventListener('resize', () => { if (isDesktop()) close(); syncSidebarState(); });
+  document.querySelectorAll('.table-responsive, .inventory-table-wrap').forEach((wrapper) => {
+    wrapper.setAttribute('tabindex', '0');
+    wrapper.setAttribute('role', 'region');
+    if (!wrapper.hasAttribute('aria-label')) wrapper.setAttribute('aria-label', 'Scrollable data table');
+    if (wrapper.closest('.permission-table')) return;
+    const table = wrapper.querySelector(':scope > table');
+    if (!table) return;
+    const headings = [...table.querySelectorAll('thead th')].map((heading, index, all) => heading.textContent.trim() || (index === all.length - 1 ? 'Actions' : 'Details'));
+    table.classList.add('mobile-stack-table');
+    wrapper.classList.add('mobile-card-table');
+    table.querySelectorAll('tbody tr').forEach((row) => {
+      [...row.children].forEach((cell, index) => {
+        if (cell.tagName !== 'TD') return;
+        if (cell.colSpan > 1) cell.dataset.fullRow = 'true';
+        else cell.dataset.label = headings[index] || 'Details';
+      });
+    });
+  });
   document.querySelectorAll('.toast').forEach((element) => window.bootstrap?.Toast.getOrCreateInstance(element).show());
   document.querySelectorAll('.password-toggle').forEach((button) => button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.target); if (!input) return;
@@ -45,6 +65,35 @@
   });
   methods?.addEventListener('click', (event) => { const button = event.target.closest('.remove-row'); if (button && methods.children.length > 1) button.parentElement.remove(); });
 
+  const currencySelect = document.querySelector('.transaction-currency');
+  const exchangeRateInput = document.querySelector('.exchange-rate-input');
+  const transactionCurrency = () => currencySelect?.value === 'MYR' ? 'MYR' : 'PKR';
+  const exchangeRate = () => Math.max(0, Number(exchangeRateInput?.value || 0));
+  const formatCurrency = (amount, currency = transactionCurrency()) => `${currency} ${Number(amount || 0).toFixed(2)}`;
+  const transactionToPkr = (amount) => transactionCurrency() === 'MYR' ? Number(amount || 0) * exchangeRate() : Number(amount || 0);
+  const pkrToTransaction = (amount) => transactionCurrency() === 'MYR' && exchangeRate() ? Number(amount || 0) / exchangeRate() : Number(amount || 0);
+  const refreshCurrencyLabels = () => document.querySelectorAll('.currency-code-label').forEach((label) => { label.textContent = transactionCurrency(); });
+  const refreshExchangeRate = async (force = false) => {
+    if (!exchangeRateInput) return;
+    const button = document.querySelector('.refresh-exchange-rate');
+    const status = document.querySelector('.exchange-rate-status');
+    if (button) button.disabled = true;
+    if (status) status.textContent = 'Getting the latest MYR to PKR rate…';
+    try {
+      const response = await fetch(`/exchange-rates/latest${force ? '?force=true' : ''}`, { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Rate unavailable');
+      exchangeRateInput.value = Number(data.rate).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      if (status) status.innerHTML = `1 MYR = ${Number(data.rate).toFixed(4)} PKR${data.stale ? ' (last saved rate)' : ''} · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>`;
+      calculatePurchase(); calcPos();
+    } catch (error) {
+      if (status) status.textContent = error.message || 'Could not update the exchange rate. Enter it manually.';
+    } finally { if (button) button.disabled = false; }
+  };
+  document.querySelector('.refresh-exchange-rate')?.addEventListener('click', () => refreshExchangeRate(true));
+  currencySelect?.addEventListener('change', () => { refreshCurrencyLabels(); calculatePurchase(); calcPos(); });
+  exchangeRateInput?.addEventListener('input', () => { calculatePurchase(); calcPos(); });
+
   const purchaseLines = document.getElementById('purchaseLines');
   const calculatePurchase = () => {
     let subtotal = 0;
@@ -60,12 +109,13 @@
     const additional = Number(document.querySelector('[name="additionalCost"]')?.value || 0);
     const paid = Number(document.querySelector('[name="paid"]')?.value || 0);
     const total = Math.max(0, subtotal - discount + additional);
-    if (document.getElementById('purchaseTotal')) document.getElementById('purchaseTotal').textContent = `PKR ${total.toFixed(2)}`;
-    if (document.getElementById('purchaseOutstanding')) document.getElementById('purchaseOutstanding').textContent = `PKR ${Math.max(0, total - paid).toFixed(2)}`;
+    if (document.getElementById('purchaseTotal')) document.getElementById('purchaseTotal').textContent = formatCurrency(total);
+    if (document.getElementById('purchaseTotalPkr')) document.getElementById('purchaseTotalPkr').textContent = formatCurrency(transactionToPkr(total), 'PKR');
+    if (document.getElementById('purchaseOutstanding')) document.getElementById('purchaseOutstanding').textContent = formatCurrency(Math.max(0, total - paid));
   };
   purchaseLines?.addEventListener('input', calculatePurchase);
   purchaseLines?.addEventListener('change', (event) => {
-    if (event.target.matches('.product-select')) { const line = event.target.closest('.purchase-line'); const cost = event.target.selectedOptions[0]?.dataset.cost; if (cost && Number(line.querySelector('.line-cost').value) === 0) line.querySelector('.line-cost').value = cost; }
+    if (event.target.matches('.product-select')) { const line = event.target.closest('.purchase-line'); const costPkr = event.target.selectedOptions[0]?.dataset.costPkr; if (costPkr && Number(line.querySelector('.line-cost').value) === 0) line.querySelector('.line-cost').value = pkrToTransaction(costPkr).toFixed(2); }
     calculatePurchase();
   });
   purchaseLines?.addEventListener('click', (event) => { const button = event.target.closest('.remove-purchase-line'); if (button && purchaseLines.children.length > 1) { button.closest('.purchase-line').remove(); calculatePurchase(); } });
@@ -76,10 +126,10 @@
   // POS
   const posLines = document.getElementById('posLines');
   const posConfig = JSON.parse(document.getElementById('pos-config')?.textContent || '{}');
-  const fmtMoney = (n) => `PKR ${Number(n||0).toFixed(2)}`;
+  const fmtMoney = (n) => formatCurrency(n);
   const calcPos = () => {
     if (!posLines) return;
-    let subtotal = 0;
+    let subtotal = 0; let costPkr = 0;
     posLines.querySelectorAll('.pos-line').forEach((line) => {
       const qty = Number(line.querySelector('.pos-qty')?.value || 0);
       const price = Number(line.querySelector('.pos-price')?.value || 0);
@@ -88,6 +138,7 @@
       subtotal += total;
       const out = line.querySelector('.pos-line-total'); if (out) out.value = total.toFixed(2);
       const opt = line.querySelector('.pos-product')?.selectedOptions[0];
+      costPkr += qty * Number(opt?.dataset.costPkr || 0);
       const serialized = opt?.dataset.serialized === 'true';
       line.querySelector('.pos-serial-wrap')?.classList.toggle('d-none', !serialized);
       const qtyInput = line.querySelector('.pos-qty'); if (serialized) { qtyInput.value = 1; qtyInput.readOnly = true; } else { qtyInput.readOnly = false; }
@@ -99,6 +150,11 @@
     const paid = Number(document.querySelector('[name="paid"]')?.value || 0);
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = fmtMoney(val); };
     set('posSubtotal', subtotal); set('posTax', tax); set('posTotal', total); set('posOutstanding', Math.max(0, total - paid));
+    const totalPkr = transactionToPkr(total);
+    const totalPkrEl = document.getElementById('posTotalPkr'); if (totalPkrEl) totalPkrEl.textContent = formatCurrency(totalPkr, 'PKR');
+    const profitPkr = totalPkr - costPkr;
+    const profitPkrEl = document.getElementById('posProfitPkr'); if (profitPkrEl) profitPkrEl.textContent = formatCurrency(profitPkr, 'PKR');
+    const profitMyrEl = document.getElementById('posProfitMyr'); if (profitMyrEl) profitMyrEl.textContent = formatCurrency(exchangeRate() ? profitPkr / exchangeRate() : 0, 'MYR');
   };
   const loadUnits = async (line) => {
     const select = line.querySelector('.pos-product');
@@ -116,8 +172,8 @@
   posLines?.addEventListener('change', async (e) => {
     if (e.target.matches('.pos-product')) {
       const line = e.target.closest('.pos-line');
-      const price = e.target.selectedOptions[0]?.dataset.price;
-      if (price && Number(line.querySelector('.pos-price').value) === 0) line.querySelector('.pos-price').value = price;
+      const pricePkr = e.target.selectedOptions[0]?.dataset.pricePkr;
+      if (pricePkr && Number(line.querySelector('.pos-price').value) === 0) line.querySelector('.pos-price').value = pkrToTransaction(pricePkr).toFixed(2);
       line.querySelector('.pos-serial').dataset.selected = '';
       await loadUnits(line);
     }
@@ -138,7 +194,8 @@
   const walkIn = document.getElementById('posWalkIn');
   const custWrap = document.getElementById('posCustomerWrap');
   const syncWalkIn = () => { if (!custWrap) return; const isWalkIn = walkIn?.value === 'true'; custWrap.style.display = isWalkIn ? 'none' : ''; if (isWalkIn) { const c=document.getElementById('posCustomer'); if(c) c.value=''; } };
-  walkIn?.addEventListener('change', syncWalkIn); syncWalkIn(); calcPos();
+  walkIn?.addEventListener('change', syncWalkIn); syncWalkIn(); refreshCurrencyLabels(); calcPos();
+  if (exchangeRateInput && !exchangeRate()) refreshExchangeRate(false);
 
   // Inventory workspace
   document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {

@@ -65,6 +65,17 @@ test('confirms and reverses a purchase with balanced stock and supplier ledgers'
   expect(await StockMovement.countDocuments({ sourceId: purchase._id })).toBe(2);
 });
 
+test('MYR purchase stores the original amount and values inventory in PKR at its saved rate', async () => {
+  const { product, supplier } = await seed(false, 'MYR-1');
+  const purchase = await purchaseService.createDraft({ currency: 'MYR', myrToPkrRate: 60, supplier: supplier._id, purchaseDate: new Date(), originalDiscountMinor: 0, originalAdditionalCostMinor: 0, originalPaidMinor: 200, lines: [{ product: product._id, quantity: 1, originalUnitCostMinor: 200, identifiers: [] }] }, actor);
+  expect(purchase.originalTotalMinor).toBe(200);
+  expect(purchase.totalMinor).toBe(12000);
+  expect(purchase.currency).toBe('MYR');
+  await purchaseService.confirm(purchase._id, actor);
+  const stored = await Product.findById(product._id).select('+averageCostMinor');
+  expect(stored.averageCostMinor).toBe(12000);
+});
+
 test('prevents duplicate identifiers across IMEI and serial fields and rolls back every stock change', async () => {
   const existing = await seed(true, 'SER-1');
   const first = await draft(existing.product, existing.supplier, { quantity: 1, identifiers: [{ imei1: '490154203237518' }] });
